@@ -1,0 +1,42 @@
+name: README pictures
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/readme-demo.yml
+      - tools/readme_demo/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: readme-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    name: Take the README pictures
+    # Playwright 1.56 has no Chromium for Ubuntu 26.04, which is what ubuntu-latest means now.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Install Chromium
+        run: |
+          python -m pip install -e . 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Take pictures of the browser over synthetic metadata
+        run: python tools/readme_demo/pictures.py --output "$RUNNER_TEMP/oparel-readme-pictures"
+      - name: Upload the pictures
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: oparel-readme-pictures
+          path: ${{ runner.temp }}/oparel-readme-pictures
+          if-no-files-found: error
+          retention-days: 14

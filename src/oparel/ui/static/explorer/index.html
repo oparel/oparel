@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="oparel-token" content="__OPAREL_TOKEN__" />
+    <title>Oparel</title>
+    <link rel="preload" href="/explorer/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/explorer/explorer.css" />
+    <script type="module" src="/explorer/main.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="where"><a class="wordmark" href="#/map" aria-label="Oparel, whole map">Oparel</a><nav id="crumbs" aria-label="Location"></nav></div>
+      <nav class="tabs" aria-label="Views">
+        <button id="tab-map" type="button">Map</button>
+        <button id="tab-flow" type="button">Table</button>
+        <button id="tab-alerts" type="button" hidden>Alerts<span id="alert-count" class="count" hidden></span></button>
+      </nav>
+      <div class="tools">
+        <button id="open-search" type="button" aria-haspopup="dialog"><span>Search</span><kbd>/</kbd></button>
+        <button id="menu-button" type="button" class="round" popovertarget="menu" aria-label="Appearance and more"></button>
+      </div>
+      <div id="menu" popover role="menu"></div>
+      <div id="databases" popover role="menu" aria-label="Databases"></div>
+    </header>
+    <main>
+      <section id="map-view" class="view" aria-label="Map">
+        <canvas id="map-canvas" aria-hidden="true"></canvas>
+        <ul id="map-list" class="keyboard-list" aria-label="Open from the map"></ul>
+        <div id="legend" class="map-legend"></div>
+        <canvas id="minimap" hidden aria-hidden="true"></canvas>
+        <p id="arrange-note" class="arrange-note" role="status" hidden></p>
+        <div id="arrange" class="arrange" role="group" aria-label="Arrange the tables by" hidden>
+          <button id="arrange-relations" type="button">Relations</button>
+          <button id="arrange-lineage" type="button">Lineage</button>
+          <button id="arrange-semantics" type="button">Semantics</button>
+        </div>
+        <div id="overview" class="arrange is-two" role="group" aria-label="Show the whole scope as" hidden>
+          <button id="overview-systems" type="button">Systems</button>
+          <button id="overview-network" type="button">Network</button>
+        </div>
+        <p id="focus-note" class="focus-note" hidden></p>
+        <div id="map-tip" class="tip" role="tooltip" hidden></div>
+      </section>
+      <section id="flow-view" class="view" aria-label="Table">
+        <div id="flow-stage"><div id="flow-world"></div></div>
+        <div id="flow-empty" class="hero" hidden></div>
+        <div id="flow-legend" class="map-legend" hidden></div>
+        <div id="flow-tip" class="tip" role="tooltip" hidden></div>
+      </section>
+      <section id="details-view" class="view" aria-label="Table details"></section>
+      <section id="layer-view" class="view" aria-label="Semantic layer"></section>
+      <section id="alerts-view" class="view" aria-label="Alerts">
+        <div id="alert-list"></div>
+        <div id="alert-detail" tabindex="-1"></div>
+      </section>
+      <div id="table-switch" class="arrange is-two" role="group" aria-label="Show of this table" hidden>
+        <button id="table-lineage" type="button">Lineage</button>
+        <button id="table-details" type="button">Details<span id="open-count" hidden></span></button>
+      </div>
+      <div id="zoom" class="zoom" role="group" aria-label="Zoom">
+        <button id="zoom-out" type="button" aria-label="Zoom out"></button>
+        <button id="zoom-in" type="button" aria-label="Zoom in"></button>
+        <button id="zoom-fit" type="button" aria-label="Show everything"></button>
+      </div>
+      <div id="notice" class="notice" role="status" hidden></div>
+    </main>
+    <dialog id="search" aria-label="Search">
+      <input id="search-input" type="search" placeholder="Search tables, columns or meaning" aria-label="Search tables, columns or meaning" autocomplete="off" spellcheck="false" maxlength="2000" role="combobox" aria-expanded="true" aria-controls="search-results" />
+      <div id="search-results" role="listbox" aria-label="Results"></div>
+      <p id="search-status" role="status"></p>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+# Third-party components
+
+Oparel's base installation has no Python runtime dependencies. The optional local browser UI
+bundles the Inter typeface as a static browser asset. The remaining components are installed or
+downloaded only when a user explicitly enables their capability.
+
+| Component | Oparel capability | Version or artifact | License |
+|---|---|---|---|
+| [Inter](https://rsms.me/inter/) | Typeface of the local browser | `6.0.1` of `@fontsource-variable/inter`, Latin subset (bundled static asset) | [OFL-1.1](src/oparel/ui/static/explorer/INTER_LICENSE.txt) |
+| [pymssql](https://github.com/pymssql/pymssql) | SQL Server connector | `>=2.3,<3` | [LGPL-2.1](https://github.com/pymssql/pymssql/blob/master/LICENSE) |
+| [llama-cpp-python](https://github.com/abetlen/llama-cpp-python) | Local CPU embeddings and optional reranking | `>=0.3.16,<0.4` | [MIT](https://github.com/abetlen/llama-cpp-python/blob/main/LICENSE.md) |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | Native runtime used by `llama-cpp-python` | selected by `llama-cpp-python` | [MIT](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) |
+| [sqlite-vec](https://github.com/asg017/sqlite-vec) | Optional in-SQLite exact vector ranking | `0.1.9` | MIT OR Apache-2.0 |
+| [SQLGlot](https://github.com/tobymao/sqlglot) | Optional local static SQL-lineage analysis | `>=30.19,<30.20` | [MIT](https://github.com/tobymao/sqlglot/blob/main/LICENSE) |
+| [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) | Recommended embedding model | upstream model | Apache-2.0 |
+| [Qwen3-Embedding-0.6B Q4_K_M GGUF](https://huggingface.co/enacimie/Qwen3-Embedding-0.6B-Q4_K_M-GGUF) | Recommended quantized artifact | revision `51fe2a65af23d8cfd3c9c1d89846cf9073f8902b` | Apache-2.0 |
+| [Qwen3-Reranker-0.6B](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B) | Optional local relevance reranking | upstream model | Apache-2.0 |
+| [Qwen3-Reranker-0.6B Q4_K_M GGUF](https://huggingface.co/Mungert/Qwen3-Reranker-0.6B-GGUF) | Optional quantized reranker | revision `041387f8ed7ead711b9496b153b682c5b2f5d158` | Apache-2.0 |
+
+GGUF artifacts are downloaded only by `oparel model download`. Oparel pins each immutable revision,
+expected size, and SHA-256 checksum. Users who supply a different model are responsible for that
+model's license and usage terms.
+
+## Known optional transitive advisory
+
+`llama-cpp-python` currently depends on `diskcache`, whose default pickle-based disk cache is
+covered by [GHSA-w8v5-vhqr-4h9v](https://github.com/advisories/GHSA-w8v5-vhqr-4h9v). Oparel does
+not create or read a `LlamaDiskCache`: its llama.cpp cache remains disabled, and Oparel persists
+retrieval vectors in its own SQLite index. Integrations must not attach a disk cache to Oparel's
+embedding model or expose cache directories to untrusted writers. The exception should be removed
+when the upstream dependency publishes a fixed release.

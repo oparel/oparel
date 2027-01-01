@@ -1,0 +1,470 @@
+"""Application operations over logical sources and connector capabilities."""
+
+from __future__ import annotations
+
+import os
+from contextlib import nullcontext
+from dataclasses import dataclass
+from dataclasses import replace as replace_fields
+from pathlib import Path
+
+from oparel.connectors.application import (
+    configured_connector,
+    discover_catalog_use_case,
+    probe_connector_use_case,
+    profile_connector_use_case,
+    sample_connector_use_case,
+)
+from oparel.connectors.contracts import (
+    CatalogResult,
+    ConnectorCheck,
+    ConnectorFailure,
+    ObjectProfileResult,
+    ProbeResult,
+    SampleResult,
+)
+from oparel.connectors.host import check_connector
+from oparel.enrichment import EnrichmentFailure, EnrichmentWorkfile, compile_enrichment_workfile
+from oparel.graph.application import (
+    GraphBuildResult,
+    GraphRefreshResult,
+    build_graph_use_case,
+    load_graph_use_case,
+    refresh_graph_use_case,
+)
+from oparel.graph.contracts import GraphDocument, GraphEdge, GraphNode
+from oparel.graph.revision import graph_revision
+from oparel.graph.store import FileGraphStore
+from oparel.relationships.core import add_transformed_profile_candidates
+from oparel.runtime import OparelRuntime
+from oparel.sources.contracts import (
+    SourceFailure,
+    SourceProfile,
+    config_reference_parts,
+    create_source,
+)
+from oparel.sources.store import FileSourceStore
+
+
+@dataclass(frozen=True, slots=True)
+class SourceChangeResult:
+    source: SourceProfile
+    path: Path
+    created: bool
+
+
+@dataclass(frozen=True, slots=True)
+class SourceCheck:
+    source: SourceProfile
+    connector: ConnectorCheck
+    config_status: str
+
+    @property
+    def available(self) -> bool:
+        return self.connector.available and self.config_status != "missing"
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "available": self.available,
+            "config_status": self.config_status,
+            "connector": self.connector.to_dict(),
+            "source": self.source.to_dict(),
+            "source_revision": self.source.revision,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class SourceEnrichmentResult:
+    workfile: EnrichmentWorkfile
+    persisted_candidates: tuple[GraphEdge, ...] = ()
+    graph_path: Path | str | None = None
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            **self.workfile.to_dict(),
+            "persistence": {
+                "candidate_ids": [edge.id for edge in self.persisted_candidates],
+                "graph_path": str(self.graph_path) if self.graph_path is not None else None,
+                "raw_samples_persisted": False,
+            },
+        }
+
+
+def configure_source_use_case(
+    name: str,
+    *,
+    connector: str,
+    config_reference: str | None = None,
+    database: str | None = None,
+    namespace: str | None = None,
+    graphs: tuple[str, ...] = (),
+    enrichment_permissions: tuple[str, ...] = (),
+    replace: bool = False,
+    runtime: OparelRuntime | None = None,
+) -> SourceChangeResult:
+    check_connector(connector)
+    source = create_source(
+        name,
+        connector=connector,
+        config_reference=config_reference,
+        database=database,
+        namespace=namespace,
+        graphs=graphs,
+        enrichment_permissions=enrichment_permissions,
+    )
+    store = _source_store(runtime)
+    created = not store.exists(name)
+    if not created:
+        current = store.load(name)
+        # The observe policy is maintained by `oparel observe source`; reconfiguring keeps it.
+        source = replace_fields(source, observe=current.observe)
+        if current == source:
+            return SourceChangeResult(source=current, path=store.path(name), created=False)
+        if not replace:
+            raise SourceFailure(
+                "source_exists",
+                f"Source profile already exists with different settings: {name}",
+            )
+    _validate_graph_bindings(source, runtime=runtime)
+    return SourceChangeResult(source=source, path=store.save(source), created=created)
+
+
+def list_sources_use_case(*, runtime: OparelRuntime | None = None) -> tuple[str, ...]:
+    return _source_store(runtime).list()
+
+
+def load_source_use_case(
+    name: str,
+    *,
+    runtime: OparelRuntime | None = None,
+) -> SourceProfile:
+    return _source_store(runtime).load(name)
+
+
+def check_source_use_case(
+    name: str,
+    *,
+    runtime: OparelRuntime | None = None,
+) -> SourceCheck:
+    source = load_source_use_case(name, runtime=runtime)
+    return SourceCheck(
+        source=source,
+        connector=check_connector(source.connector),
+        config_status=_config_status(source, runtime=runtime),
+    )
+
+
+def probe_source_use_case(
+    name: str,
+    *,
+    database: str | None = None,
+    runtime: OparelRuntime | None = None,
+) -> ProbeResult:
+    source = load_source_use_case(name, runtime=runtime)
+    return probe_connector_use_case(
+        source.connector,
+        config_path=_config_path(source, runtime=runtime),
+        database=database or source.database,
+    )
+
+
+def discover_source_use_case(
+    name: str,
+    *,
+    database: str | None = None,
+    namespace: str | None = None,
+    runtime: OparelRuntime | None = None,
+) -> CatalogResult:
+    source = load_source_use_case(name, runtime=runtime)
+    return discover_catalog_use_case(
+        source.connector,
+        config_path=_config_path(source, runtime=runtime),
+        database=database or source.database,
+        namespace=namespace or source.namespace,
+    )
+
+
+def build_source_graph_use_case(
+    name: str,
+    graph_name: str,
+    *,
+    database: str | None = None,
+    namespace: str | None = None,
+    runtime: OparelRuntime | None = None,
+) -> GraphBuildResult:
+    store = _source_store(runtime)
+    source = store.load(name)
+    result = build_graph_use_case(
+        graph_name,
+        connector_name=source.connector,
+        config_path=_config_path(source, runtime=runtime),
+        database=database or source.database,
+        namespace=namespace or source.namespace,
+        runtime=runtime,
+    )
+    store.save(source.with_graph(graph_name))
+    return result
+
+
+def refresh_source_graph_use_case(
+    name: str,
+    graph_name: str,
+    *,
+    namespace: str | None = None,
+    annotate_new_provider: str | None = None,
+    annotation_workers: int = 1,
+    annotation_model: str | None = None,
+    annotation_timeout: float = 120.0,
+    runtime: OparelRuntime | None = None,
+) -> GraphRefreshResult:
+    source = load_source_use_case(name, runtime=runtime)
+    graph = load_graph_use_case(graph_name, runtime=runtime)
+    if graph.connector != source.connector:
+        raise SourceFailure(
+            "source_graph_mismatch",
+            f"Graph {graph_name} uses connector {graph.connector}, not {source.connector}.",
+        )
+    return refresh_graph_use_case(
+        graph_name,
+        config_path=_config_path(source, runtime=runtime),
+        namespace=namespace or source.namespace,
+        annotate_new_provider=annotate_new_provider,
+        annotation_workers=annotation_workers,
+        annotation_model=annotation_model,
+        annotation_timeout=annotation_timeout,
+        runtime=runtime,
+    )
+
+
+def enrich_source_use_case(
+    name: str,
+    graph_name: str,
+    *,
+    profile_row_limit: int = 10_000,
+    sample_limit: int = 10,
+    persist_join_candidates: bool = False,
+    runtime: OparelRuntime | None = None,
+) -> SourceEnrichmentResult:
+    source = load_source_use_case(name, runtime=runtime)
+    graph_store = runtime.graph_store() if runtime is not None else FileGraphStore()
+    graph = graph_store.load(graph_name)
+    _validate_enrichment_scope(source, graph_name=graph_name, graph_connector=graph.connector)
+    if not 1 <= profile_row_limit <= 100_000:
+        raise SourceFailure(
+            "invalid_profile_row_limit",
+            "Profile row limit must be between 1 and 100000.",
+        )
+    if not 1 <= sample_limit <= 10:
+        raise SourceFailure(
+            "invalid_sample_limit",
+            "Sample limit must be between 1 and 10.",
+        )
+    if persist_join_candidates and not source.allows_enrichment("raw_samples"):
+        raise SourceFailure(
+            "raw_samples_not_allowed",
+            "Persisting transformed join candidates requires raw-sample permission.",
+        )
+
+    config_path = _config_path(source, runtime=runtime)
+    profiles: dict[str, ObjectProfileResult] = {}
+    samples: dict[str, SampleResult] = {}
+    failures: dict[str, tuple[EnrichmentFailure, ...]] = {}
+    objects = _graph_objects(graph)
+    active_configured = None
+    if objects and (
+        source.allows_enrichment("aggregates") or source.allows_enrichment("raw_samples")
+    ):
+        try:
+            active_configured = configured_connector(
+                source.connector,
+                config_path=config_path,
+                database=graph.catalog,
+            )
+        except ConnectorFailure:
+            active_configured = None
+
+    with active_configured.session() if active_configured is not None else nullcontext():
+        for object_node in objects:
+            namespace = str(object_node.metadata["namespace"])
+            object_name = str(object_node.metadata["name"])
+            object_failures: list[EnrichmentFailure] = []
+            if source.allows_enrichment("aggregates"):
+                try:
+                    profiles[object_node.id] = profile_connector_use_case(
+                        source.connector,
+                        config_path=config_path,
+                        database=graph.catalog,
+                        namespace=namespace,
+                        object_name=object_name,
+                        row_limit=profile_row_limit,
+                        include_values=source.allows_enrichment("small_domains"),
+                        configured=active_configured,
+                    )
+                except ConnectorFailure as exc:
+                    object_failures.append(
+                        EnrichmentFailure(
+                            operation="profile",
+                            code=exc.code,
+                            message=str(exc),
+                        )
+                    )
+            if source.allows_enrichment("raw_samples"):
+                try:
+                    samples[object_node.id] = sample_connector_use_case(
+                        source.connector,
+                        config_path=config_path,
+                        database=graph.catalog,
+                        namespace=namespace,
+                        object_name=object_name,
+                        limit=sample_limit,
+                        configured=active_configured,
+                    )
+                except ConnectorFailure as exc:
+                    object_failures.append(
+                        EnrichmentFailure(
+                            operation="sample",
+                            code=exc.code,
+                            message=str(exc),
+                        )
+                    )
+            if object_failures:
+                failures[object_node.id] = tuple(object_failures)
+
+    workfile = compile_enrichment_workfile(
+        graph,
+        source,
+        graph_revision=graph_revision(graph),
+        profiles=profiles,
+        samples=samples,
+        failures=failures,
+    )
+    if not persist_join_candidates:
+        return SourceEnrichmentResult(workfile=workfile)
+
+    enriched_graph, candidates = add_transformed_profile_candidates(
+        graph,
+        workfile.transformed_join_candidates,
+    )
+    if not candidates:
+        return SourceEnrichmentResult(workfile=workfile)
+    return SourceEnrichmentResult(
+        workfile=workfile,
+        persisted_candidates=candidates,
+        graph_path=graph_store.save(enriched_graph, expected_revision=graph_revision(graph)),
+    )
+
+
+def _validate_graph_bindings(
+    source: SourceProfile,
+    *,
+    runtime: OparelRuntime | None,
+) -> None:
+    graph_store = runtime.graph_store() if runtime is not None else FileGraphStore()
+    available = set(graph_store.list())
+    for name in source.graphs:
+        if name not in available:
+            continue
+        graph = graph_store.load(name)
+        if graph.connector != source.connector:
+            raise SourceFailure(
+                "source_graph_mismatch",
+                f"Graph {name} uses connector {graph.connector}, not {source.connector}.",
+            )
+
+
+def _validate_enrichment_scope(
+    source: SourceProfile,
+    *,
+    graph_name: str,
+    graph_connector: str,
+) -> None:
+    if graph_name not in source.graphs:
+        raise SourceFailure(
+            "source_graph_not_mapped",
+            f"Graph {graph_name} is not bound to source {source.name}.",
+        )
+    if graph_connector != source.connector:
+        raise SourceFailure(
+            "source_graph_mismatch",
+            f"Graph {graph_name} uses connector {graph_connector}, not {source.connector}.",
+        )
+    if not (
+        source.allows_enrichment("aggregates")
+        or source.allows_enrichment("raw_samples")
+    ):
+        raise SourceFailure(
+            "enrichment_not_allowed",
+            f"Source {source.name} grants no enrichment permissions.",
+        )
+
+
+def _graph_objects(graph: GraphDocument) -> tuple[GraphNode, ...]:
+    return tuple(
+        sorted(
+            (node for node in graph.nodes if node.type in {"table", "view"}),
+            key=lambda node: (node.label.casefold(), node.id),
+        )
+    )
+
+
+def _looks_like_connection_url(value: str) -> bool:
+    stripped = value.strip()
+    return "://" in stripped
+
+
+def _config_path(
+    source: SourceProfile,
+    *,
+    runtime: OparelRuntime | None,
+) -> Path | None:
+    reference = source.config_reference
+    if reference is None:
+        return None
+    kind, value = config_reference_parts(reference)
+    if kind == "env":
+        resolved = os.getenv(value)
+        if not resolved:
+            raise SourceFailure(
+                "source_config_not_resolved",
+                f"Source config environment reference is not set: {value}",
+            )
+        if _looks_like_connection_url(resolved):
+            raise SourceFailure(
+                "invalid_config_reference",
+                f"Source config environment reference env:{value} looks like a connection URL, "
+                "not a TOML file path. Point --config-ref env:VAR to a .toml file, "
+                "or omit --config-ref to use the connector's OPAREL_<CONNECTOR>_URL variable.",
+            )
+        path = Path(resolved).expanduser()
+        if not path.is_file():
+            raise SourceFailure(
+                "config_not_found",
+                f"Configuration file referenced by env:{value} was not found.",
+            )
+        return path
+    root = (runtime.root if runtime is not None else Path.cwd() / ".oparel").resolve()
+    path = (root / value).resolve()
+    if not path.is_relative_to(root):
+        raise SourceFailure(
+            "invalid_config_reference",
+            "State config reference resolves outside the Oparel state directory.",
+        )
+    return path
+
+
+def _config_status(
+    source: SourceProfile,
+    *,
+    runtime: OparelRuntime | None,
+) -> str:
+    if source.config_reference is None:
+        return "connector_environment"
+    try:
+        path = _config_path(source, runtime=runtime)
+    except SourceFailure:
+        return "missing"
+    return "resolved" if path is not None and path.is_file() else "missing"
+
+
+def _source_store(runtime: OparelRuntime | None) -> FileSourceStore:
+    return runtime.source_store() if runtime is not None else FileSourceStore()

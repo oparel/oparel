@@ -1,0 +1,148 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oparel"
+version = "0.1.0"
+description = "An open-source, file-first operational graph for data engineers."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "MPS" }]
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+keywords = ["analytics", "context", "metadata", "semantic-layer", "lineage", "agents"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Database",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Utilities",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://oparel.dev"
+Repository = "https://github.com/oparel/oparel"
+Issues = "https://github.com/oparel/oparel/issues"
+Documentation = "https://github.com/oparel/oparel/tree/main/docs"
+
+[project.optional-dependencies]
+sqlite = []
+sqlserver = [
+  "pymssql>=2.3,<3",
+]
+semantic = [
+  "PyYAML>=6,<7",
+]
+vector = [
+  "sqlite-vec==0.1.9",
+]
+mcp = [
+  "mcp>=1.10,<3",
+]
+dev = [
+  "build>=1.2,<2",
+  "mypy>=1.15",
+  # The semantic-model readers and writeback tests exercise YAML sources.
+  "PyYAML>=6,<7",
+  "ruff>=0.11",
+]
+
+[project.scripts]
+oparel = "oparel.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oparel"]
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+  "CONTRIBUTING.md",
+  "LICENSE",
+  "README.md",
+  "SECURITY.md",
+  "THIRD_PARTY_NOTICES.md",
+  "docs",
+  "pyproject.toml",
+  "src",
+  "tests",
+  "tools/check_distribution.py",
+  "tools/generate_cli_reference.py",
+  "tools/generate_code_map.py",
+  "tools/check_docs.py",
+  "tools/readme_demo",
+  "tools/run_semantic_contract_test.py",
+  "tools/smoke_demo.py",
+  "tools/sqlite_vec_trial.py",
+]
+
+[tool.hatch.build]
+exclude = [
+  "/.oparel",
+  "/AGENTS.md",
+  "/docs/coding-conventions.md",
+  "/docs/competitors.md",
+  "/docs/harness-adaptation.md",
+  "/models",
+  "/tests/local_databases.toml",
+  "**/AGENTS.md",
+  "**/*.gguf",
+  "**/*.sqlite",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF", "PTH"]
+# RUF001: intentional typographic characters in user-facing strings.
+# PTH100: os.path.abspath keeps symlinks, Path.resolve does not; packages rely on that.
+# PTH105/PTH101 in ui/ and tools/: one-off scripts and the deferred browser refactor.
+ignore = ["RUF001", "PTH100"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/oparel/ui/**" = ["PTH101", "PTH105"]
+"tools/**" = ["PTH101", "PTH105"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/oparel"]
+strict_equality = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+
+# Optional drivers and runtimes ship without type information.
+[[tool.mypy.overrides]]
+module = ["mcp", "mcp.*", "pymssql", "sqlite_vec", "yaml"]
+ignore_missing_imports = true
+
+# Type debt: modules that do not pass yet. Every other module, including all of cli/ and sdk/,
+# is checked. Fix a module, then delete it from this list; never add one.
+[[tool.mypy.overrides]]
+module = [
+  "oparel.annotations.review",
+  "oparel.context.hints_application",
+  "oparel.discovery.advice",
+  "oparel.discovery.tasks",
+  "oparel.entity_resolution.discovery",
+  "oparel.expansion.projections",
+  "oparel.lineage.dbt",
+  "oparel.lineage.review",
+  "oparel.lineage.traversal",
+  "oparel.object_families.proposal_contracts",
+  "oparel.retrieval.documents",
+  "oparel.retrieval.index",
+  "oparel.retrieval.settings",
+  "oparel.semantic_concepts.application",
+]
+ignore_errors = true
