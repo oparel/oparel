@@ -1,0 +1,64 @@
+[accounts]
+text = "Accounts of the general ledger that the shop uses."
+grain = "One row per account."
+role = "reference"
+columns.account_no = "Account number."
+columns.name = "Name of the account."
+columns.kind = "asset, liability, income or expense."
+
+[invoices]
+text = "Invoices sent to customers, one for each completed order."
+grain = "One row per invoice."
+role = "transaction"
+synonyms = ["bill", "receivable"]
+columns.invoice_id = "Invoice number."
+columns.order_id = "Order of the shop the invoice was written for."
+columns.customer_no = "Customer number, the same as in the shop."
+columns.issued_on = "Invoice date."
+columns.due_on = "Last day to pay without a reminder."
+columns.net_amount = "Value without tax, in the invoice currency."
+columns.tax_amount = "Tax in the invoice currency."
+columns.currency_code = "Currency of the invoice."
+
+[payments]
+text = "Money received for an invoice."
+grain = "One row per payment."
+role = "transaction"
+columns.payment_id = "Internal number of the payment."
+columns.invoice_id = "Invoice that was paid."
+columns.paid_on = "Day the money arrived."
+columns.amount = "Amount in the invoice currency, tax included."
+columns.method = "card, transfer or wallet."
+
+[credit_notes]
+text = "Money given back on an invoice, for returns and complaints."
+state = "draft"
+columns.net_amount = "Credited value without tax, in the invoice currency."
+
+[exchange_rates]
+text = "Daily closing rates to the euro."
+grain = "One row per currency and day."
+role = "reference"
+synonyms = ["FX rate", "currency rate"]
+columns.currency_code = "Currency that is converted."
+columns.rate_date = "Day the rate is valid for."
+columns.rate_to_eur = "Euro for one unit of the currency."
+
+[ledger_entries]
+text = "Daily postings of sales to the general ledger."
+grain = "One row per account and posting."
+role = "transaction"
+columns.entry_id = "Internal number of the posting."
+columns.account_no = "Account that was posted to."
+columns.posted_on = "Posting day."
+columns.debit = "Debit amount."
+columns.credit = "Credit amount."
+columns.document_ref = "Document the posting came from."
+
+[budgets]
+text = "Planned net revenue."
+grain = "One row per month and country."
+role = "reference"
+columns.budget_month = "Month as year and month, 2026-11."
+columns.country_code = "Country."
+columns.net_revenue_eur = "Planned net revenue in euro."

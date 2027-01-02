@@ -30,9 +30,12 @@ from oparel.lineage.column_mapping import ColumnMapping, column_mapping
 from oparel.lineage.contracts import LineageFailure
 from oparel.lineage.directions import LineageBatch, LineageTrace, trace_lineage, trace_lineage_batch
 from oparel.lineage.projection import compact_batch_dict, graph_names, trace_references
-from oparel.lineage.resolution import declared_catalogs
+from oparel.lineage.resolution import catalogs_without_main, declared_catalogs
 from oparel.lineage.traversal import DEFAULT_LINEAGE_STATES, build_network
 from oparel.runtime import OparelRuntime, resolve_runtime
+
+# Engines whose scripts write `shop.orders` for `shop.main.orders`.
+_MAIN_DIALECTS = frozenset({"duckdb", "sqlite"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,13 +122,20 @@ def catalog_graphs(
     """Local graphs whose catalog the named lineage documents reference by qualified name."""
     state = resolve_runtime(runtime)
     graph_store = state.graph_store()
-    catalogs = {name: graph_store.header(name).catalog.casefold() for name in graph_store.list()}
-    known = frozenset(catalogs.values())
+    headers = {name: graph_store.header(name) for name in graph_store.list()}
+    known = frozenset(item.catalog.casefold() for item in headers.values())
     lineage_store = state.lineage_store()
     declared: set[str] = set()
+    declared_short: set[str] = set()
     for name in lineage_names:
-        declared |= declared_catalogs(lineage_store.load(name), known)
-    return tuple(sorted(name for name, catalog in catalogs.items() if catalog in declared))
+        document = lineage_store.load(name)
+        declared |= declared_catalogs(document, known)
+        declared_short |= catalogs_without_main(document)
+    return tuple(sorted(
+        name for name, item in headers.items()
+        if item.catalog.casefold() in declared
+        or (item.dialect in _MAIN_DIALECTS and item.catalog.casefold() in declared_short)
+    ))
 
 
 def trace_lineage_use_case(

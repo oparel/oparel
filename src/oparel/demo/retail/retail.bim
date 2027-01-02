@@ -1,0 +1,398 @@
+{
+  "name": "retail",
+  "compatibilityLevel": 1600,
+  "model": {
+    "description": "The measures every sales report of the demo uses.",
+    "culture": "en-US",
+    "tables": [
+      {
+        "name": "Sales",
+        "description": "One row per order line.",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "int64",
+            "sourceColumn": "order_id"
+          },
+          {
+            "name": "date_key",
+            "dataType": "int64",
+            "sourceColumn": "date_key"
+          },
+          {
+            "name": "customer_key",
+            "dataType": "int64",
+            "sourceColumn": "customer_key"
+          },
+          {
+            "name": "product_key",
+            "dataType": "int64",
+            "sourceColumn": "product_key"
+          },
+          {
+            "name": "channel",
+            "dataType": "string",
+            "sourceColumn": "channel"
+          },
+          {
+            "name": "quantity",
+            "dataType": "int64",
+            "sourceColumn": "quantity"
+          },
+          {
+            "name": "net_revenue",
+            "dataType": "decimal",
+            "sourceColumn": "net_revenue"
+          },
+          {
+            "name": "cost_of_goods",
+            "dataType": "decimal",
+            "sourceColumn": "cost_of_goods"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sales",
+            "mode": "import",
+            "source": {
+              "type": "query",
+              "query": "SELECT * FROM fact_sales"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Net revenue",
+            "description": "Revenue in euro after discounts and without tax.",
+            "expression": "SUM ( Sales[net_revenue] )"
+          },
+          {
+            "name": "Cost of goods",
+            "description": "Pieces sold at standard cost.",
+            "expression": "SUM ( Sales[cost_of_goods] )"
+          },
+          {
+            "name": "Gross margin",
+            "description": "What is left of the revenue after the cost of the goods.",
+            "expression": "[Net revenue] - [Cost of goods]"
+          },
+          {
+            "name": "Gross margin %",
+            "description": "Gross margin as a share of net revenue.",
+            "expression": "DIVIDE ( [Gross margin], [Net revenue] )"
+          },
+          {
+            "name": "Orders",
+            "description": "Number of orders.",
+            "expression": "DISTINCTCOUNT ( Sales[order_id] )"
+          },
+          {
+            "name": "Average order value",
+            "description": "Net revenue per order.",
+            "expression": "DIVIDE ( [Net revenue], [Orders] )"
+          },
+          {
+            "name": "Return rate",
+            "description": "Share of the revenue that comes back.",
+            "expression": "DIVIDE ( SUM ( Returns[returned_revenue] ), [Net revenue] )"
+          }
+        ]
+      },
+      {
+        "name": "Returns",
+        "columns": [
+          {
+            "name": "date_key",
+            "dataType": "int64",
+            "sourceColumn": "date_key"
+          },
+          {
+            "name": "product_key",
+            "dataType": "int64",
+            "sourceColumn": "product_key"
+          },
+          {
+            "name": "reason_code",
+            "dataType": "string",
+            "sourceColumn": "reason_code"
+          },
+          {
+            "name": "returned_quantity",
+            "dataType": "int64",
+            "sourceColumn": "returned_quantity"
+          },
+          {
+            "name": "returned_revenue",
+            "dataType": "decimal",
+            "sourceColumn": "returned_revenue"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Returns",
+            "mode": "import",
+            "source": {
+              "type": "query",
+              "query": "SELECT * FROM fact_returns"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Receivables",
+        "columns": [
+          {
+            "name": "customer_no",
+            "dataType": "string",
+            "sourceColumn": "customer_no"
+          },
+          {
+            "name": "due_on",
+            "dataType": "dateTime",
+            "sourceColumn": "due_on"
+          },
+          {
+            "name": "invoiced_eur",
+            "dataType": "decimal",
+            "sourceColumn": "invoiced_eur"
+          },
+          {
+            "name": "paid_eur",
+            "dataType": "decimal",
+            "sourceColumn": "paid_eur"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Receivables",
+            "mode": "import",
+            "source": {
+              "type": "query",
+              "query": "SELECT * FROM fact_receivables"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Open receivables",
+            "description": "Invoiced but not yet paid, in euro.",
+            "expression": "SUM ( Receivables[invoiced_eur] ) - SUM ( Receivables[paid_eur] )"
+          }
+        ]
+      },
+      {
+        "name": "Stock",
+        "columns": [
+          {
+            "name": "product_key",
+            "dataType": "int64",
+            "sourceColumn": "product_key"
+          },
+          {
+            "name": "site_code",
+            "dataType": "string",
+            "sourceColumn": "site_code"
+          },
+          {
+            "name": "date_key",
+            "dataType": "int64",
+            "sourceColumn": "date_key"
+          },
+          {
+            "name": "available_quantity",
+            "dataType": "int64",
+            "sourceColumn": "available_quantity"
+          },
+          {
+            "name": "stock_value",
+            "dataType": "decimal",
+            "sourceColumn": "stock_value"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Stock",
+            "mode": "import",
+            "source": {
+              "type": "query",
+              "query": "SELECT * FROM fact_stock"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Stock value",
+            "description": "Goods on the shelf at standard cost.",
+            "expression": "SUM ( Stock[stock_value] )"
+          }
+        ]
+      },
+      {
+        "name": "Customers",
+        "columns": [
+          {
+            "name": "customer_key",
+            "dataType": "int64",
+            "sourceColumn": "customer_key"
+          },
+          {
+            "name": "customer_no",
+            "dataType": "string",
+            "sourceColumn": "customer_no"
+          },
+          {
+            "name": "segment",
+            "dataType": "string",
+            "sourceColumn": "segment"
+          },
+          {
+            "name": "country",
+            "dataType": "string",
+            "sourceColumn": "country"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Customers",
+            "mode": "import",
+            "source": {
+              "type": "query",
+              "query": "SELECT * FROM dim_customer"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Products",
+        "columns": [
+          {
+            "name": "product_key",
+            "dataType": "int64",
+            "sourceColumn": "product_key"
+          },
+          {
+            "name": "sku",
+            "dataType": "string",
+            "sourceColumn": "sku"
+          },
+          {
+            "name": "product_name",
+            "dataType": "string",
+            "sourceColumn": "product_name"
+          },
+          {
+            "name": "category",
+            "dataType": "string",
+            "sourceColumn": "category"
+          },
+          {
+            "name": "standard_cost",
+            "dataType": "decimal",
+            "sourceColumn": "standard_cost"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Products",
+            "mode": "import",
+            "source": {
+              "type": "query",
+              "query": "SELECT * FROM dim_product"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Calendar",
+        "columns": [
+          {
+            "name": "date_key",
+            "dataType": "int64",
+            "sourceColumn": "date_key"
+          },
+          {
+            "name": "calendar_date",
+            "dataType": "dateTime",
+            "sourceColumn": "calendar_date"
+          },
+          {
+            "name": "month",
+            "dataType": "string",
+            "sourceColumn": "month"
+          },
+          {
+            "name": "quarter",
+            "dataType": "string",
+            "sourceColumn": "quarter"
+          },
+          {
+            "name": "year",
+            "dataType": "int64",
+            "sourceColumn": "year"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Calendar",
+            "mode": "import",
+            "source": {
+              "type": "query",
+              "query": "SELECT * FROM dim_date"
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Sales_date_key",
+        "fromTable": "Sales",
+        "fromColumn": "date_key",
+        "toTable": "Calendar",
+        "toColumn": "date_key"
+      },
+      {
+        "name": "Sales_customer_key",
+        "fromTable": "Sales",
+        "fromColumn": "customer_key",
+        "toTable": "Customers",
+        "toColumn": "customer_key"
+      },
+      {
+        "name": "Sales_product_key",
+        "fromTable": "Sales",
+        "fromColumn": "product_key",
+        "toTable": "Products",
+        "toColumn": "product_key"
+      },
+      {
+        "name": "Returns_date_key",
+        "fromTable": "Returns",
+        "fromColumn": "date_key",
+        "toTable": "Calendar",
+        "toColumn": "date_key"
+      },
+      {
+        "name": "Returns_product_key",
+        "fromTable": "Returns",
+        "fromColumn": "product_key",
+        "toTable": "Products",
+        "toColumn": "product_key"
+      },
+      {
+        "name": "Stock_product_key",
+        "fromTable": "Stock",
+        "fromColumn": "product_key",
+        "toTable": "Products",
+        "toColumn": "product_key"
+      },
+      {
+        "name": "Stock_date_key",
+        "fromTable": "Stock",
+        "fromColumn": "date_key",
+        "toTable": "Calendar",
+        "toColumn": "date_key"
+      }
+    ]
+  }
+}

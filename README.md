@@ -2,40 +2,65 @@
 
 **One graph. From a single database to your entire data estate.**
 
+An open-source, file-first operational graph for data engineers and AI agents.
+
+```bash
+uvx oparel demo
+```
+
+One command starts a complete demo: a synthetic retail data warehouse with metadata, annotations,
+relationships and lineage. It opens in your browser. No account, no configuration, no API key.
+
+![Tables of a shop, an ERP and a finance system on their way through staging and warehouse into the reports](https://raw.githubusercontent.com/oparel/oparel/main/docs/assets/semantic-space.png)
+
 [![PyPI](https://img.shields.io/pypi/v/oparel)](https://pypi.org/project/oparel/)
 [![Python](https://img.shields.io/pypi/pyversions/oparel)](https://pypi.org/project/oparel/)
 [![CI](https://github.com/oparel/oparel/actions/workflows/ci.yml/badge.svg)](https://github.com/oparel/oparel/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Oparel is an open-source, file-first operational graph for data
-engineers, data governance teams, and AI coding agents.
-
-Discover databases, trace SQL lineage, understand business
-semantics and navigate dependencies across complex information
-systems.
-
 [Website](https://oparel.dev) ·
-[Documentation](docs/README.md) ·
-[Getting Started](docs/retail-demo.md) ·
-[For AI Agents](#built-for-coding-agents)
+[Guide](docs/guide.md) ·
+[For AI agents](docs/agents.md) ·
+[Your own database](#your-own-database)
 
-## Try it locally
+## One minute in the demo
+
+Two tables are marked red. On November 30, `fact_sales` received 59 rows instead of the usual 78.
+Why?
+
+Click `fact_sales` and follow it to the left: one of its sources, `exchange_rates`, is red too. The rate
+for the Swiss franc is missing, so the nightly load left out every order from Switzerland. To the
+right are the reports that show too little revenue because of it.
+
+The command line reads the same graph. In a second terminal:
+
+```bash
+cd oparel-demo
+uvx oparel lineage downstream finance.exchange_rates --format pretty
+uvx oparel lineage upstream reports.sales_overview.net_revenue --format pretty
+uvx oparel ask "Which customers still owe us money?"
+```
+
+The demo is a normal folder: six SQLite databases, twelve SQL scripts, a semantic model and the graph
+in `.oparel/`. The [user guide](docs/guide.md#1-quickstart-the-demo) describes what is in it and what else to try.
+
+Without [uv](https://docs.astral.sh/uv/): `pip install oparel`, then `oparel demo`.
+
+## Your own database
 
 ```bash
 pip install oparel
-oparel demo create retail-dwh
-oparel source configure retail-local --connector sqlite \
-  --config-ref state:demos/retail-dwh.toml --namespace main
-oparel source build retail-local retail-demo
-oparel graph objects retail-demo --limit 10
+export OPAREL_SQLITE_URL=sqlite:////absolute/path/to/shop.db
+oparel source configure shop --connector sqlite
+oparel source build shop shop
+oparel ui shop
 ```
 
-Build a graph from a synthetic retail data warehouse and list
-its objects. The [Retail DWH walkthrough](docs/retail-demo.md)
-continues with relationships, semantic annotations, search,
-context packets and schema drift.
+Oparel reads the structure: tables, columns, keys and declared relationships. Profiles and sample rows
+are off until you allow them for a source. Everything it learns is stored in `.oparel/` in your project.
 
-No credentials. No cloud services. No LLM required.
+SQL Server works the same way with `oparel[sqlserver]`, `--connector sqlserver` and `OPAREL_SQLSERVER_URL`. [Oparel Hub](https://github.com/oparel/oparel-hub)
+has connectors for more databases, file formats and semantic layers.
 
 ## The Oparel Graph
 
@@ -92,12 +117,10 @@ since the last run.
 ## Explore your data landscape
 
 ```bash
-oparel ui retail-demo
+oparel ui
 ```
 
-![Every system as a card, every table as a box, and how data moves between them](https://raw.githubusercontent.com/oparel/oparel/main/docs/assets/semantic-space.png)
-
-[The browser](docs/browser.md) opens on a map of your systems. Zoom in or search, and follow a table to
+[The browser](docs/guide.md#4-browser-ui) opens on a map of your systems. Zoom in or search, and follow a table to
 its sources, its meaning and its open questions.
 
 ### Data Engineering
@@ -131,7 +154,7 @@ its sources, its meaning and its open questions.
 
 *Where does the revenue figure in this report come from?*
 
-![A report traced back to its source tables](https://raw.githubusercontent.com/oparel/oparel/main/docs/assets/report-lineage.png)
+![The revenue column of a report, traced back to quantity, price, discount and exchange rate](https://raw.githubusercontent.com/oparel/oparel/main/docs/assets/report-lineage.png)
 
 Follow a measure through semantic models, SQL transformations,
 ETL processes and stored procedures to its physical source
@@ -177,11 +200,9 @@ Use Oparel with Claude Code, Codex, Cursor or your own
 agent harness through the CLI and Python SDK.
 
 ```bash
-oparel search retail-demo "revenue"
-```
-
-```bash
-oparel graph objects retail-demo --limit 10
+oparel agent setup codex
+oparel ask "Where does net revenue come from?"
+oparel context warehouse "net revenue by country"
 ```
 
 Built-in lexical search, optional local embeddings and
@@ -262,28 +283,12 @@ and can be adopted independently where supported.
 
 ## Documentation
 
-- [Getting started](docs/retail-demo.md)
-- [CLI reference](docs/cli-reference.md)
-- [Python SDK](docs/cli-reference.md#python-sdk)
-- [Architecture](docs/architecture.md)
-- [Graph contracts](docs/contracts.md)
-- [SQL lineage](docs/static-lineage.md)
-- [dbt integration](docs/dbt-lineage.md)
-- [Metadata synchronization](docs/sync.md)
-- [Offline installation](docs/offline-bundles.md)
-- [Enterprise workshop](docs/workshop.md)
-- [Upgrade notes](docs/upgrading.md)
-- [All documentation](docs/README.md)
-
-## Contributing
-
-Contributions, connector implementations, bug reports
-and real-world use cases are welcome.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+- [User guide](docs/guide.md) — demo walkthrough, connecting your own databases, everyday CLI commands, browser UI, lineage, observations, Hub extensions, and Python SDK
+- [AI agents & MCP](docs/agents.md) — `oparel mcp serve`, the 13 MCP tools, token budgets, client configs, and built-in discovery skill
+- Run `oparel --help-all` or `oparel <command> --help` for the full command reference.
 
 ## License
 
 Oparel is free and open source under the MIT License.
 
-**Pre-alpha** · [Security](SECURITY.md) · [License](LICENSE)
+**Pre-alpha** · [Security](SECURITY.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

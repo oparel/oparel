@@ -54,8 +54,14 @@ def main() -> int:
     parser = build_parser()
     examples = 0
     # Contract documents can include shell loops; their payloads are covered by domain tests.
-    for name in ("cli-reference.md", "architecture.md", "workshop.md", "retail-demo.md"):
-        text = (ROOT / "docs" / name).read_text()
+    example_docs = [
+        p
+        for p in sorted((ROOT / "docs").glob("*.md"))
+        if p.name != "contracts.md"
+    ]
+    for path in example_docs:
+        name = path.name
+        text = path.read_text()
         for block in re.findall(r"```bash\n(.*?)```", text, re.S):
             for line in block.replace("\\\n", " ").splitlines():
                 if not line.startswith("oparel "):

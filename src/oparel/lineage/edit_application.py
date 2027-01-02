@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from oparel.lineage.application import load_trace_measures
 from oparel.lineage.contracts import LineageDocument, LineageFailure
 from oparel.lineage.edits import (
     DEFAULT_OVERLAY,
@@ -74,8 +75,9 @@ def _editor(
 ) -> LineageEditor:
     lineages, graphs = state.lineage_store(), state.graph_store()
     # A source system often has a graph, but no lineage that would name it. So read every graph.
+    names = graph_names or graphs.list()
     return LineageEditor(
         tuple(lineages.load(name) for name in lineages.list()),
-        tuple(graphs.load(name) for name in graph_names or graphs.list()),
-        overlay=overlay,
+        tuple(graphs.load(name) for name in names),
+        overlay=overlay, imports=load_trace_measures(names, runtime=state),
     )

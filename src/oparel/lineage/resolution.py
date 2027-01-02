@@ -127,19 +127,50 @@ def resolve_reference(
     return ReferenceResolution(reference)
 
 
+def names_without_main(
+    objects: Mapping[str, tuple[str, str]], taken: Collection[str],
+) -> dict[str, str]:
+    """The name without the namespace ``main``, for each object ID with its catalog and reference.
+
+    SQLite and DuckDB scripts leave this namespace out: ``shop.orders`` is ``shop.main.orders``.
+    An object that really has the shorter name keeps it, so ``taken`` lists the names in use.
+    """
+    shorter = {}
+    for identifier, (catalog, reference) in objects.items():
+        prefix = f"{catalog}.main."
+        if reference.startswith(prefix):
+            name = f"{catalog}.{reference[len(prefix):]}"
+            if normalize_reference(name) not in taken:
+                shorter[identifier] = name
+    return shorter
+
+
 def declared_catalogs(
     document: LineageDocument, graph_catalogs: frozenset[str],
 ) -> frozenset[str]:
     """The known graph catalogs this document names explicitly in a fully qualified reference."""
-    references = (
-        *(item.qualified_name for item in document.definitions),
+    references = (*(item.qualified_name for item in document.definitions), *_tables(document))
+    named = frozenset(catalog for item in references for catalog in _catalog_of(item))
+    return named & graph_catalogs
+
+
+def catalogs_without_main(document: LineageDocument) -> frozenset[str]:
+    """What stands before the table in names of two parts: ``shop`` in ``shop.orders``.
+
+    It is a catalog only for a graph whose tables are in the namespace ``main``; elsewhere the
+    same spelling names a schema.
+    """
+    names = (normalize_reference(item).split(".") for item in _tables(document))
+    return frozenset(parts[0] for parts in names if len(parts) == 2)
+
+
+def _tables(document: LineageDocument) -> tuple[str, ...]:
+    return (
         *(item.target for item in document.claims),
         *(item.target for item in document.materializations),
         *(item.target for item in document.write_units),
         *(source.target for unit in document.write_units for source in unit.sources),
     )
-    named = frozenset(catalog for item in references for catalog in _catalog_of(item))
-    return named & graph_catalogs
 
 
 def temporary_scope(reference: str) -> str | None:

@@ -79,6 +79,7 @@ only-include = [
   "tools/generate_cli_reference.py",
   "tools/generate_code_map.py",
   "tools/check_docs.py",
+  "tools/demo_lineage.py",
   "tools/readme_demo",
   "tools/run_semantic_contract_test.py",
   "tools/smoke_demo.py",

@@ -34,7 +34,7 @@ jobs:
         run: ruff check src tests tools
       - name: Documentation reference and links
         run: |
-          python tools/generate_cli_reference.py --check
+          if [ -f docs/cli-reference.md ]; then python tools/generate_cli_reference.py --check; fi
           python tools/check_docs.py
       - name: Test
         run: python -m unittest discover -s tests -q

@@ -1,0 +1,49 @@
+{
+  "status": "ok",
+  "connector": "reports",
+  "source_type": "reports",
+  "catalog": "reports",
+  "dialect": null,
+  "objects": [
+    {"namespace": "main", "name": "sales_overview", "kind": "view", "description": null, "primary_key": [], "fields": [
+      {"name": "month", "position": 1, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "country", "position": 2, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "net_revenue", "position": 3, "data_type": "decimal", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "orders", "position": 4, "data_type": "integer", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "average_order_value", "position": 5, "data_type": "decimal", "nullable": true, "description": null, "is_primary_key": false}
+    ]},
+    {"namespace": "main", "name": "margin_by_product", "kind": "view", "description": null, "primary_key": [], "fields": [
+      {"name": "month", "position": 1, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "category", "position": 2, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "sku", "position": 3, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "net_revenue", "position": 4, "data_type": "decimal", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "gross_margin_pct", "position": 5, "data_type": "decimal", "nullable": true, "description": null, "is_primary_key": false}
+    ]},
+    {"namespace": "main", "name": "returns_watch", "kind": "view", "description": null, "primary_key": [], "fields": [
+      {"name": "reason", "position": 1, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "return_rate", "position": 2, "data_type": "decimal", "nullable": true, "description": null, "is_primary_key": false}
+    ]},
+    {"namespace": "main", "name": "customer_segments", "kind": "view", "description": null, "primary_key": [], "fields": [
+      {"name": "segment", "position": 1, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "customers", "position": 2, "data_type": "integer", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "lifetime_revenue", "position": 3, "data_type": "decimal", "nullable": true, "description": null, "is_primary_key": false}
+    ]},
+    {"namespace": "main", "name": "receivables", "kind": "view", "description": null, "primary_key": [], "fields": [
+      {"name": "country", "position": 1, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "open_amount", "position": 2, "data_type": "decimal", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "overdue_amount", "position": 3, "data_type": "decimal", "nullable": true, "description": null, "is_primary_key": false}
+    ]},
+    {"namespace": "main", "name": "purchasing", "kind": "view", "description": null, "primary_key": [], "fields": [
+      {"name": "supplier_name", "position": 1, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "quarter", "position": 2, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "fill_rate", "position": 3, "data_type": "decimal", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "late_lines", "position": 4, "data_type": "integer", "nullable": true, "description": null, "is_primary_key": false}
+    ]},
+    {"namespace": "main", "name": "stock_alerts", "kind": "view", "description": null, "primary_key": [], "fields": [
+      {"name": "sku", "position": 1, "data_type": "text", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "available_quantity", "position": 2, "data_type": "integer", "nullable": true, "description": null, "is_primary_key": false},
+      {"name": "days_of_cover", "position": 3, "data_type": "integer", "nullable": true, "description": null, "is_primary_key": false}
+    ]}
+  ],
+  "relationships": []
+}

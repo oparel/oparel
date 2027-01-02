@@ -1,0 +1,3356 @@
+{
+ "01_stage_shop.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "Copies the web shop into the staging area, once per night.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_countries",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "country_code",
+       "line_end": 5,
+       "line_start": 5,
+       "sources": [
+        {
+         "column": "country_code",
+         "target": "shop.countries"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "name",
+       "line_end": 5,
+       "line_start": 5,
+       "sources": [
+        {
+         "column": "name",
+         "target": "shop.countries"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "currency_code",
+       "line_end": 5,
+       "line_start": 5,
+       "sources": [
+        {
+         "column": "currency_code",
+         "target": "shop.countries"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "vat_rate",
+       "line_end": 5,
+       "line_start": 5,
+       "sources": [
+        {
+         "column": "vat_rate",
+         "target": "shop.countries"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 4,
+     "line_start": 4,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 6,
+       "line_start": 6,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "shop.countries",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_countries",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 8,
+     "line_start": 8,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_customers",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "customer_id",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "customer_id",
+         "target": "shop.customers"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "customer_no",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "customer_no",
+         "target": "shop.customers"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "segment",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "segment",
+         "target": "shop.customers"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "country_code",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "country_code",
+         "target": "shop.customers"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "registered_on",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "registered_on",
+         "target": "shop.customers"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 9,
+     "line_start": 9,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 11,
+       "line_start": 11,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "shop.customers",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_customers",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 13,
+     "line_start": 13,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_categories",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "category_id",
+       "line_end": 15,
+       "line_start": 15,
+       "sources": [
+        {
+         "column": "category_id",
+         "target": "shop.categories"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "parent_id",
+       "line_end": 15,
+       "line_start": 15,
+       "sources": [
+        {
+         "column": "parent_id",
+         "target": "shop.categories"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "name",
+       "line_end": 15,
+       "line_start": 15,
+       "sources": [
+        {
+         "column": "name",
+         "target": "shop.categories"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 14,
+     "line_start": 14,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 16,
+       "line_start": 16,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "shop.categories",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_categories",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 18,
+     "line_start": 18,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_products",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "product_id",
+       "line_end": 20,
+       "line_start": 20,
+       "sources": [
+        {
+         "column": "product_id",
+         "target": "shop.products"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "sku",
+       "line_end": 20,
+       "line_start": 20,
+       "sources": [
+        {
+         "column": "sku",
+         "target": "shop.products"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "category_id",
+       "line_end": 20,
+       "line_start": 20,
+       "sources": [
+        {
+         "column": "category_id",
+         "target": "shop.products"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "name",
+       "line_end": 20,
+       "line_start": 20,
+       "sources": [
+        {
+         "column": "name",
+         "target": "shop.products"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "list_price",
+       "line_end": 20,
+       "line_start": 20,
+       "sources": [
+        {
+         "column": "list_price",
+         "target": "shop.products"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 19,
+     "line_start": 19,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 21,
+       "line_start": 21,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "shop.products",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_products",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 23,
+     "line_start": 23,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_orders",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "order_id",
+       "line_end": 25,
+       "line_start": 25,
+       "sources": [
+        {
+         "column": "order_id",
+         "target": "shop.orders"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "customer_id",
+       "line_end": 25,
+       "line_start": 25,
+       "sources": [
+        {
+         "column": "customer_id",
+         "target": "shop.orders"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "order_date",
+       "line_end": 25,
+       "line_start": 25,
+       "sources": [
+        {
+         "column": "ordered_on",
+         "target": "shop.orders"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "channel",
+       "line_end": 25,
+       "line_start": 25,
+       "sources": [
+        {
+         "column": "channel",
+         "target": "shop.orders"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "status",
+       "line_end": 25,
+       "line_start": 25,
+       "sources": [
+        {
+         "column": "status",
+         "target": "shop.orders"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "currency_code",
+       "line_end": 25,
+       "line_start": 25,
+       "sources": [
+        {
+         "column": "currency_code",
+         "target": "shop.orders"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 24,
+     "line_start": 24,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 26,
+       "line_start": 26,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "shop.orders",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_orders",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 28,
+     "line_start": 28,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_order_items",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "order_item_id",
+       "line_end": 31,
+       "line_start": 31,
+       "sources": [
+        {
+         "column": "order_item_id",
+         "target": "shop.order_items"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "order_id",
+       "line_end": 31,
+       "line_start": 31,
+       "sources": [
+        {
+         "column": "order_id",
+         "target": "shop.order_items"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "product_id",
+       "line_end": 31,
+       "line_start": 31,
+       "sources": [
+        {
+         "column": "product_id",
+         "target": "shop.order_items"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "quantity",
+       "line_end": 31,
+       "line_start": 31,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "shop.order_items"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "unit_price",
+       "line_end": 31,
+       "line_start": 31,
+       "sources": [
+        {
+         "column": "unit_price",
+         "target": "shop.order_items"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "discount_amount",
+       "line_end": 31,
+       "line_start": 31,
+       "sources": [
+        {
+         "column": "discount_amount",
+         "target": "shop.order_items"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 29,
+     "line_start": 29,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 32,
+       "line_start": 32,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "shop.order_items",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_order_items",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 34,
+     "line_start": 34,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_returns",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "return_id",
+       "line_end": 36,
+       "line_start": 36,
+       "sources": [
+        {
+         "column": "return_id",
+         "target": "shop.returns"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "order_item_id",
+       "line_end": 36,
+       "line_start": 36,
+       "sources": [
+        {
+         "column": "order_item_id",
+         "target": "shop.returns"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "return_date",
+       "line_end": 36,
+       "line_start": 36,
+       "sources": [
+        {
+         "column": "returned_on",
+         "target": "shop.returns"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "quantity",
+       "line_end": 36,
+       "line_start": 36,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "shop.returns"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "reason_code",
+       "line_end": 36,
+       "line_start": 36,
+       "sources": [
+        {
+         "column": "reason_code",
+         "target": "shop.returns"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 35,
+     "line_start": 35,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 37,
+       "line_start": 37,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "shop.returns",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_returns",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "d0b7b2d798efbb610782f855521c5fbf48a0d79e9ea6779cfcd9c7c825adf674"
+ },
+ "02_stage_erp.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "Copies articles, suppliers, purchasing and stock from the ERP under readable names.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_articles",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "article_no",
+       "line_end": 5,
+       "line_start": 5,
+       "sources": [
+        {
+         "column": "ART_NO",
+         "target": "erp.ART_MST"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "standard_cost",
+       "line_end": 5,
+       "line_start": 5,
+       "sources": [
+        {
+         "column": "STD_PRC",
+         "target": "erp.ART_MST"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "article_group",
+       "line_end": 5,
+       "line_start": 5,
+       "sources": [
+        {
+         "column": "GRP_TXT",
+         "target": "erp.ART_GRP"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 4,
+     "line_start": 4,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 6,
+       "line_start": 6,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "erp.ART_MST",
+       "via": []
+      },
+      {
+       "line_end": 7,
+       "line_start": 7,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "erp.ART_GRP",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_articles",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 10,
+     "line_start": 10,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_suppliers",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "supplier_no",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "LIF_NO",
+         "target": "erp.LIF_MST"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "name",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "NAM_1",
+         "target": "erp.LIF_MST"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "country_code",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "LND_CD",
+         "target": "erp.LIF_MST"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "payment_days",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "PAY_TRM",
+         "target": "erp.LIF_MST"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 11,
+     "line_start": 11,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 13,
+       "line_start": 13,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "erp.LIF_MST",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_suppliers",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 15,
+     "line_start": 15,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_purchase_lines",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "purchase_no",
+       "line_end": 18,
+       "line_start": 18,
+       "sources": [
+        {
+         "column": "BST_NO",
+         "target": "erp.BST_HDR"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "line_no",
+       "line_end": 18,
+       "line_start": 18,
+       "sources": [
+        {
+         "column": "POS_NR",
+         "target": "erp.BST_POS"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "supplier_no",
+       "line_end": 18,
+       "line_start": 18,
+       "sources": [
+        {
+         "column": "LIF_NO",
+         "target": "erp.BST_HDR"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "article_no",
+       "line_end": 18,
+       "line_start": 18,
+       "sources": [
+        {
+         "column": "ART_NO",
+         "target": "erp.BST_POS"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "ordered_on",
+       "line_end": 18,
+       "line_start": 18,
+       "sources": [
+        {
+         "column": "BST_DT",
+         "target": "erp.BST_HDR"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "promised_on",
+       "line_end": 18,
+       "line_start": 18,
+       "sources": [
+        {
+         "column": "LFD_DT",
+         "target": "erp.BST_POS"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "quantity",
+       "line_end": 18,
+       "line_start": 18,
+       "sources": [
+        {
+         "column": "MNG",
+         "target": "erp.BST_POS"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "net_price",
+       "line_end": 18,
+       "line_start": 18,
+       "sources": [
+        {
+         "column": "NET_PRC",
+         "target": "erp.BST_POS"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 16,
+     "line_start": 16,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 19,
+       "line_start": 19,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "erp.BST_HDR",
+       "via": []
+      },
+      {
+       "line_end": 20,
+       "line_start": 20,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "erp.BST_POS",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_purchase_lines",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 23,
+     "line_start": 23,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_receipts",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "receipt_no",
+       "line_end": 26,
+       "line_start": 26,
+       "sources": [
+        {
+         "column": "WE_NO",
+         "target": "erp.WE_BUC"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "purchase_no",
+       "line_end": 26,
+       "line_start": 26,
+       "sources": [
+        {
+         "column": "BST_NO",
+         "target": "erp.WE_BUC"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "line_no",
+       "line_end": 26,
+       "line_start": 26,
+       "sources": [
+        {
+         "column": "POS_NR",
+         "target": "erp.WE_BUC"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "site_code",
+       "line_end": 26,
+       "line_start": 26,
+       "sources": [
+        {
+         "column": "LAG_CD",
+         "target": "erp.WE_BUC"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "received_on",
+       "line_end": 26,
+       "line_start": 26,
+       "sources": [
+        {
+         "column": "BUC_DT",
+         "target": "erp.WE_BUC"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "quantity",
+       "line_end": 26,
+       "line_start": 26,
+       "sources": [
+        {
+         "column": "MNG",
+         "target": "erp.WE_BUC"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 24,
+     "line_start": 24,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 27,
+       "line_start": 27,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "erp.WE_BUC",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_receipts",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 29,
+     "line_start": 29,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_stock",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "article_no",
+       "line_end": 32,
+       "line_start": 32,
+       "sources": [
+        {
+         "column": "ART_NO",
+         "target": "erp.LAG_BST"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "site_code",
+       "line_end": 32,
+       "line_start": 32,
+       "sources": [
+        {
+         "column": "LAG_CD",
+         "target": "erp.LAG_BST"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "stock_date",
+       "line_end": 32,
+       "line_start": 32,
+       "sources": [
+        {
+         "column": "STD_DT",
+         "target": "erp.LAG_BST"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "quantity_on_hand",
+       "line_end": 32,
+       "line_start": 32,
+       "sources": [
+        {
+         "column": "BST_MNG",
+         "target": "erp.LAG_BST"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "quantity_reserved",
+       "line_end": 32,
+       "line_start": 32,
+       "sources": [
+        {
+         "column": "RES_MNG",
+         "target": "erp.LAG_BST"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 30,
+     "line_start": 30,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 33,
+       "line_start": 33,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "erp.LAG_BST",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_stock",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "72b130798620f215d0691ecc5d9c2f72e2556996f52a52a931f8aeb30367f97f"
+ },
+ "03_stage_finance.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "Copies invoices, payments and the daily exchange rates.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_invoices",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "invoice_id",
+       "line_end": 6,
+       "line_start": 6,
+       "sources": [
+        {
+         "column": "invoice_id",
+         "target": "finance.invoices"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "order_id",
+       "line_end": 6,
+       "line_start": 6,
+       "sources": [
+        {
+         "column": "order_id",
+         "target": "finance.invoices"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "customer_no",
+       "line_end": 6,
+       "line_start": 6,
+       "sources": [
+        {
+         "column": "customer_no",
+         "target": "finance.invoices"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "issued_on",
+       "line_end": 6,
+       "line_start": 6,
+       "sources": [
+        {
+         "column": "issued_on",
+         "target": "finance.invoices"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "due_on",
+       "line_end": 6,
+       "line_start": 6,
+       "sources": [
+        {
+         "column": "due_on",
+         "target": "finance.invoices"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "gross_amount",
+       "line_end": 7,
+       "line_start": 7,
+       "sources": [
+        {
+         "column": "net_amount",
+         "target": "finance.invoices"
+        },
+        {
+         "column": "tax_amount",
+         "target": "finance.invoices"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "currency_code",
+       "line_end": 7,
+       "line_start": 7,
+       "sources": [
+        {
+         "column": "currency_code",
+         "target": "finance.invoices"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 4,
+     "line_start": 4,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 8,
+       "line_start": 8,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "finance.invoices",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_invoices",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 10,
+     "line_start": 10,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_payments",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "payment_id",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "payment_id",
+         "target": "finance.payments"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "invoice_id",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "invoice_id",
+         "target": "finance.payments"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "paid_on",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "paid_on",
+         "target": "finance.payments"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "amount",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "amount",
+         "target": "finance.payments"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 11,
+     "line_start": 11,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 13,
+       "line_start": 13,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "finance.payments",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_payments",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 15,
+     "line_start": 15,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "staging.stg_exchange_rates",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "currency_code",
+       "line_end": 17,
+       "line_start": 17,
+       "sources": [
+        {
+         "column": "currency_code",
+         "target": "finance.exchange_rates"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "rate_date",
+       "line_end": 17,
+       "line_start": 17,
+       "sources": [
+        {
+         "column": "rate_date",
+         "target": "finance.exchange_rates"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "rate_to_eur",
+       "line_end": 17,
+       "line_start": 17,
+       "sources": [
+        {
+         "column": "rate_to_eur",
+         "target": "finance.exchange_rates"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 16,
+     "line_start": 16,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 18,
+       "line_start": 18,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "finance.exchange_rates",
+       "via": []
+      }
+     ],
+     "target": "staging.stg_exchange_rates",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "f44d94590e7cfc1b2fc041c5e05ca7fe4e4137314316ffc02eda05ebd422ae0f"
+ },
+ "04_dimensions.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "Builds the dimensions every fact table refers to.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "warehouse.dim_date",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "date_key",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [],
+       "transform": "expression"
+      },
+      {
+       "column": "calendar_date",
+       "line_end": 11,
+       "line_start": 11,
+       "sources": [],
+       "transform": "expression"
+      },
+      {
+       "column": "month",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [],
+       "transform": "expression"
+      },
+      {
+       "column": "quarter",
+       "line_end": 13,
+       "line_start": 13,
+       "sources": [],
+       "transform": "expression"
+      },
+      {
+       "column": "year",
+       "line_end": 14,
+       "line_start": 14,
+       "sources": [],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 9,
+     "line_start": 9,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "warehouse.dim_date",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 17,
+     "line_start": 17,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "warehouse.dim_customer",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "customer_key",
+       "line_end": 19,
+       "line_start": 19,
+       "sources": [
+        {
+         "column": "customer_id",
+         "target": "staging.stg_customers"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "customer_no",
+       "line_end": 19,
+       "line_start": 19,
+       "sources": [
+        {
+         "column": "customer_no",
+         "target": "staging.stg_customers"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "segment",
+       "line_end": 19,
+       "line_start": 19,
+       "sources": [
+        {
+         "column": "segment",
+         "target": "staging.stg_customers"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "country",
+       "line_end": 19,
+       "line_start": 19,
+       "sources": [
+        {
+         "column": "name",
+         "target": "staging.stg_countries"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "customer_since",
+       "line_end": 19,
+       "line_start": 19,
+       "sources": [
+        {
+         "column": "registered_on",
+         "target": "staging.stg_customers"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 18,
+     "line_start": 18,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 20,
+       "line_start": 20,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_customers",
+       "via": []
+      },
+      {
+       "line_end": 21,
+       "line_start": 21,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "staging.stg_countries",
+       "via": []
+      }
+     ],
+     "target": "warehouse.dim_customer",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 23,
+     "line_start": 23,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "warehouse.dim_product",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "product_key",
+       "line_end": 26,
+       "line_start": 26,
+       "sources": [
+        {
+         "column": "product_id",
+         "target": "staging.stg_products"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "sku",
+       "line_end": 27,
+       "line_start": 27,
+       "sources": [
+        {
+         "column": "sku",
+         "target": "staging.stg_products"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "product_name",
+       "line_end": 28,
+       "line_start": 28,
+       "sources": [
+        {
+         "column": "name",
+         "target": "staging.stg_products"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "category",
+       "line_end": 29,
+       "line_start": 29,
+       "sources": [
+        {
+         "column": "name",
+         "target": "staging.stg_categories"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "list_price",
+       "line_end": 30,
+       "line_start": 30,
+       "sources": [
+        {
+         "column": "list_price",
+         "target": "staging.stg_products"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "standard_cost",
+       "line_end": 31,
+       "line_start": 31,
+       "sources": [
+        {
+         "column": "standard_cost",
+         "target": "staging.stg_articles"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 24,
+     "line_start": 24,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 32,
+       "line_start": 32,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_products",
+       "via": []
+      },
+      {
+       "line_end": 33,
+       "line_start": 33,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "staging.stg_categories",
+       "via": []
+      },
+      {
+       "line_end": 35,
+       "line_start": 35,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_articles",
+       "via": []
+      }
+     ],
+     "target": "warehouse.dim_product",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 37,
+     "line_start": 37,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "warehouse.dim_supplier",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "supplier_key",
+       "line_end": 39,
+       "line_start": 39,
+       "sources": [
+        {
+         "column": "supplier_no",
+         "target": "staging.stg_suppliers"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "supplier_name",
+       "line_end": 39,
+       "line_start": 39,
+       "sources": [
+        {
+         "column": "name",
+         "target": "staging.stg_suppliers"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "country",
+       "line_end": 39,
+       "line_start": 39,
+       "sources": [
+        {
+         "column": "name",
+         "target": "staging.stg_countries"
+        },
+        {
+         "column": "country_code",
+         "target": "staging.stg_suppliers"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "payment_days",
+       "line_end": 39,
+       "line_start": 39,
+       "sources": [
+        {
+         "column": "payment_days",
+         "target": "staging.stg_suppliers"
+        }
+       ],
+       "transform": "copy"
+      }
+     ],
+     "line_end": 38,
+     "line_start": 38,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 40,
+       "line_start": 40,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_suppliers",
+       "via": []
+      },
+      {
+       "line_end": 41,
+       "line_start": 41,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "staging.stg_countries",
+       "via": []
+      }
+     ],
+     "target": "warehouse.dim_supplier",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "86fe267af059e3db64cd71fa21d1730822eafe60f9a5aa3c06356b576e0aad4c"
+ },
+ "05_fact_sales.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "One row per order line, converted to euro with the rate of the order day.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "warehouse.fact_sales",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "sales_key",
+       "line_end": 7,
+       "line_start": 7,
+       "sources": [
+        {
+         "column": "order_item_id",
+         "target": "staging.stg_order_items"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "order_id",
+       "line_end": 8,
+       "line_start": 8,
+       "sources": [
+        {
+         "column": "order_id",
+         "target": "staging.stg_orders"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "date_key",
+       "line_end": 9,
+       "line_start": 9,
+       "sources": [
+        {
+         "column": "date_key",
+         "target": "warehouse.dim_date"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "customer_key",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "customer_id",
+         "target": "staging.stg_orders"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "product_key",
+       "line_end": 11,
+       "line_start": 11,
+       "sources": [
+        {
+         "column": "product_id",
+         "target": "staging.stg_order_items"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "channel",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "channel",
+         "target": "staging.stg_orders"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "sold_on",
+       "line_end": 13,
+       "line_start": 13,
+       "sources": [
+        {
+         "column": "order_date",
+         "target": "staging.stg_orders"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "quantity",
+       "line_end": 14,
+       "line_start": 14,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "staging.stg_order_items"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "net_revenue",
+       "line_end": 15,
+       "line_start": 15,
+       "sources": [
+        {
+         "column": "rate_to_eur",
+         "target": "staging.stg_exchange_rates"
+        },
+        {
+         "column": "discount_amount",
+         "target": "staging.stg_order_items"
+        },
+        {
+         "column": "quantity",
+         "target": "staging.stg_order_items"
+        },
+        {
+         "column": "unit_price",
+         "target": "staging.stg_order_items"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "cost_of_goods",
+       "line_end": 16,
+       "line_start": 16,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "staging.stg_order_items"
+        },
+        {
+         "column": "standard_cost",
+         "target": "warehouse.dim_product"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 4,
+     "line_start": 4,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 17,
+       "line_start": 17,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_order_items",
+       "via": []
+      },
+      {
+       "line_end": 18,
+       "line_start": 18,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_orders",
+       "via": []
+      },
+      {
+       "line_end": 19,
+       "line_start": 19,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "staging.stg_exchange_rates",
+       "via": []
+      },
+      {
+       "line_end": 21,
+       "line_start": 21,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_date",
+       "via": []
+      },
+      {
+       "line_end": 22,
+       "line_start": 22,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_product",
+       "via": []
+      }
+     ],
+     "target": "warehouse.fact_sales",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "2e3040a2c33fbfb5974a68e79d84d9bc1dfa556f3f01d1b9730a1542ea132811"
+ },
+ "06_fact_returns.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "One row per return. The value comes from the sale it belongs to.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "warehouse.fact_returns",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "return_key",
+       "line_end": 7,
+       "line_start": 7,
+       "sources": [
+        {
+         "column": "return_id",
+         "target": "staging.stg_returns"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "sales_key",
+       "line_end": 8,
+       "line_start": 8,
+       "sources": [
+        {
+         "column": "sales_key",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "date_key",
+       "line_end": 9,
+       "line_start": 9,
+       "sources": [
+        {
+         "column": "date_key",
+         "target": "warehouse.dim_date"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "product_key",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "product_key",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "reason_code",
+       "line_end": 11,
+       "line_start": 11,
+       "sources": [
+        {
+         "column": "reason_code",
+         "target": "staging.stg_returns"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "returned_quantity",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "staging.stg_returns"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "returned_revenue",
+       "line_end": 13,
+       "line_start": 13,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "staging.stg_returns"
+        },
+        {
+         "column": "net_revenue",
+         "target": "warehouse.fact_sales"
+        },
+        {
+         "column": "quantity",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 4,
+     "line_start": 4,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 14,
+       "line_start": 14,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_returns",
+       "via": []
+      },
+      {
+       "line_end": 15,
+       "line_start": 15,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "warehouse.fact_sales",
+       "via": []
+      },
+      {
+       "line_end": 16,
+       "line_start": 16,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_date",
+       "via": []
+      }
+     ],
+     "target": "warehouse.fact_returns",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "ae9ab49f56d7fb87c792bcec9b8c3eb9b1d002dcd65b873a1c87e147ebfe0215"
+ },
+ "07_fact_receivables.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "One row per invoice with what has been paid so far, in euro.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "warehouse.fact_receivables",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "invoice_key",
+       "line_end": 11,
+       "line_start": 11,
+       "sources": [
+        {
+         "column": "invoice_id",
+         "target": "staging.stg_invoices"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "customer_no",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "customer_no",
+         "target": "staging.stg_invoices"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "issued_date_key",
+       "line_end": 13,
+       "line_start": 13,
+       "sources": [
+        {
+         "column": "date_key",
+         "target": "warehouse.dim_date"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "due_on",
+       "line_end": 14,
+       "line_start": 14,
+       "sources": [
+        {
+         "column": "due_on",
+         "target": "staging.stg_invoices"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "invoiced_eur",
+       "line_end": 15,
+       "line_start": 15,
+       "sources": [
+        {
+         "column": "rate_to_eur",
+         "target": "staging.stg_exchange_rates"
+        },
+        {
+         "column": "gross_amount",
+         "target": "staging.stg_invoices"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "paid_eur",
+       "line_end": 16,
+       "line_start": 16,
+       "sources": [
+        {
+         "column": "rate_to_eur",
+         "target": "staging.stg_exchange_rates"
+        },
+        {
+         "column": "amount",
+         "target": "staging.stg_payments"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 9,
+     "line_start": 9,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 17,
+       "line_start": 17,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_invoices",
+       "via": []
+      },
+      {
+       "line_end": 18,
+       "line_start": 18,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "staging.stg_exchange_rates",
+       "via": []
+      },
+      {
+       "line_end": 20,
+       "line_start": 20,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_date",
+       "via": []
+      },
+      {
+       "line_end": 6,
+       "line_start": 6,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_payments",
+       "via": [
+        "paid"
+       ]
+      }
+     ],
+     "target": "warehouse.fact_receivables",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "fffc02b86331b3abf67c0ecff2613d8490ca1d199a5656b44875d0cc90c2ffd8"
+ },
+ "08_fact_purchases.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "One row per purchase order line with the goods received for it.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "warehouse.fact_purchases",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "purchase_no",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "purchase_no",
+         "target": "staging.stg_purchase_lines"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "line_no",
+       "line_end": 13,
+       "line_start": 13,
+       "sources": [
+        {
+         "column": "line_no",
+         "target": "staging.stg_purchase_lines"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "supplier_key",
+       "line_end": 14,
+       "line_start": 14,
+       "sources": [
+        {
+         "column": "supplier_no",
+         "target": "staging.stg_purchase_lines"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "product_key",
+       "line_end": 15,
+       "line_start": 15,
+       "sources": [
+        {
+         "column": "product_key",
+         "target": "warehouse.dim_product"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "ordered_date_key",
+       "line_end": 16,
+       "line_start": 16,
+       "sources": [
+        {
+         "column": "date_key",
+         "target": "warehouse.dim_date"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "ordered_quantity",
+       "line_end": 17,
+       "line_start": 17,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "staging.stg_purchase_lines"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "received_quantity",
+       "line_end": 18,
+       "line_start": 18,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "staging.stg_receipts"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "purchase_value",
+       "line_end": 19,
+       "line_start": 19,
+       "sources": [
+        {
+         "column": "net_price",
+         "target": "staging.stg_purchase_lines"
+        },
+        {
+         "column": "quantity",
+         "target": "staging.stg_purchase_lines"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "days_late",
+       "line_end": 20,
+       "line_start": 20,
+       "sources": [
+        {
+         "column": "promised_on",
+         "target": "staging.stg_purchase_lines"
+        },
+        {
+         "column": "received_on",
+         "target": "staging.stg_receipts"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 9,
+     "line_start": 9,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 21,
+       "line_start": 21,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_purchase_lines",
+       "via": []
+      },
+      {
+       "line_end": 22,
+       "line_start": 22,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_product",
+       "via": []
+      },
+      {
+       "line_end": 23,
+       "line_start": 23,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_date",
+       "via": []
+      },
+      {
+       "line_end": 6,
+       "line_start": 6,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_receipts",
+       "via": [
+        "received"
+       ]
+      }
+     ],
+     "target": "warehouse.fact_purchases",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "869d85ad55ec56647d1374989c38e8a3db07079f2e78c96da1b5ab4b5c89c339"
+ },
+ "09_fact_stock.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "Stock per article, site and month end. Reserved goods do not count as available.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "warehouse.fact_stock",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "product_key",
+       "line_end": 6,
+       "line_start": 6,
+       "sources": [
+        {
+         "column": "product_key",
+         "target": "warehouse.dim_product"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "site_code",
+       "line_end": 7,
+       "line_start": 7,
+       "sources": [
+        {
+         "column": "site_code",
+         "target": "staging.stg_stock"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "date_key",
+       "line_end": 8,
+       "line_start": 8,
+       "sources": [
+        {
+         "column": "date_key",
+         "target": "warehouse.dim_date"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "available_quantity",
+       "line_end": 9,
+       "line_start": 9,
+       "sources": [
+        {
+         "column": "quantity_on_hand",
+         "target": "staging.stg_stock"
+        },
+        {
+         "column": "quantity_reserved",
+         "target": "staging.stg_stock"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "stock_value",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "quantity_on_hand",
+         "target": "staging.stg_stock"
+        },
+        {
+         "column": "standard_cost",
+         "target": "warehouse.dim_product"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 4,
+     "line_start": 4,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 11,
+       "line_start": 11,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "staging.stg_stock",
+       "via": []
+      },
+      {
+       "line_end": 12,
+       "line_start": 12,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_product",
+       "via": []
+      },
+      {
+       "line_end": 13,
+       "line_start": 13,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_date",
+       "via": []
+      }
+     ],
+     "target": "warehouse.fact_stock",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "d41fe1e0100e2e07adb6057424e0c1f7ad7b0914135b65c408dd1007ab0ee34d"
+ },
+ "10_sales_marts.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "The tables the sales reports read.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "marts.sales_monthly",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "month",
+       "line_end": 6,
+       "line_start": 6,
+       "sources": [
+        {
+         "column": "month",
+         "target": "warehouse.dim_date"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "country",
+       "line_end": 7,
+       "line_start": 7,
+       "sources": [
+        {
+         "column": "country",
+         "target": "warehouse.dim_customer"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "channel",
+       "line_end": 8,
+       "line_start": 8,
+       "sources": [
+        {
+         "column": "channel",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "orders",
+       "line_end": 9,
+       "line_start": 9,
+       "sources": [
+        {
+         "column": "order_id",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "quantity",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "net_revenue",
+       "line_end": 11,
+       "line_start": 11,
+       "sources": [
+        {
+         "column": "net_revenue",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "gross_margin",
+       "line_end": 12,
+       "line_start": 12,
+       "sources": [
+        {
+         "column": "cost_of_goods",
+         "target": "warehouse.fact_sales"
+        },
+        {
+         "column": "net_revenue",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 4,
+     "line_start": 4,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 13,
+       "line_start": 13,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "warehouse.fact_sales",
+       "via": []
+      },
+      {
+       "line_end": 14,
+       "line_start": 14,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_date",
+       "via": []
+      },
+      {
+       "line_end": 15,
+       "line_start": 15,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_customer",
+       "via": []
+      }
+     ],
+     "target": "marts.sales_monthly",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 18,
+     "line_start": 18,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "marts.product_performance",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "month",
+       "line_end": 26,
+       "line_start": 26,
+       "sources": [
+        {
+         "column": "month",
+         "target": "warehouse.dim_date"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "sku",
+       "line_end": 27,
+       "line_start": 27,
+       "sources": [
+        {
+         "column": "sku",
+         "target": "warehouse.dim_product"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "category",
+       "line_end": 28,
+       "line_start": 28,
+       "sources": [
+        {
+         "column": "category",
+         "target": "warehouse.dim_product"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "quantity",
+       "line_end": 29,
+       "line_start": 29,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "net_revenue",
+       "line_end": 30,
+       "line_start": 30,
+       "sources": [
+        {
+         "column": "net_revenue",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "gross_margin",
+       "line_end": 31,
+       "line_start": 31,
+       "sources": [
+        {
+         "column": "cost_of_goods",
+         "target": "warehouse.fact_sales"
+        },
+        {
+         "column": "net_revenue",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "returned_quantity",
+       "line_end": 32,
+       "line_start": 32,
+       "sources": [
+        {
+         "column": "returned_quantity",
+         "target": "warehouse.fact_returns"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 24,
+     "line_start": 24,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 33,
+       "line_start": 33,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "warehouse.fact_sales",
+       "via": []
+      },
+      {
+       "line_end": 34,
+       "line_start": 34,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_date",
+       "via": []
+      },
+      {
+       "line_end": 35,
+       "line_start": 35,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_product",
+       "via": []
+      },
+      {
+       "line_end": 21,
+       "line_start": 21,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "warehouse.fact_returns",
+       "via": [
+        "returned"
+       ]
+      }
+     ],
+     "target": "marts.product_performance",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 39,
+     "line_start": 39,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "marts.customer_value",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "customer_no",
+       "line_end": 42,
+       "line_start": 42,
+       "sources": [
+        {
+         "column": "customer_no",
+         "target": "warehouse.dim_customer"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "segment",
+       "line_end": 43,
+       "line_start": 43,
+       "sources": [
+        {
+         "column": "segment",
+         "target": "warehouse.dim_customer"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "country",
+       "line_end": 44,
+       "line_start": 44,
+       "sources": [
+        {
+         "column": "country",
+         "target": "warehouse.dim_customer"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "first_order_on",
+       "line_end": 45,
+       "line_start": 45,
+       "sources": [
+        {
+         "column": "sold_on",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "last_order_on",
+       "line_end": 46,
+       "line_start": 46,
+       "sources": [
+        {
+         "column": "sold_on",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "orders",
+       "line_end": 47,
+       "line_start": 47,
+       "sources": [
+        {
+         "column": "order_id",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "lifetime_revenue",
+       "line_end": 48,
+       "line_start": 48,
+       "sources": [
+        {
+         "column": "net_revenue",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 40,
+     "line_start": 40,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 49,
+       "line_start": 49,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "warehouse.fact_sales",
+       "via": []
+      },
+      {
+       "line_end": 50,
+       "line_start": 50,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_customer",
+       "via": []
+      }
+     ],
+     "target": "marts.customer_value",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "2042f1444327a2d07034396ee5668812c9d4194af35a426ff1ea7e8fb5e13ea4"
+ },
+ "11_receivables_mart.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "What customers still owe, and how much of it is overdue.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "marts.open_receivables",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "customer_no",
+       "line_end": 6,
+       "line_start": 6,
+       "sources": [
+        {
+         "column": "customer_no",
+         "target": "warehouse.fact_receivables"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "country",
+       "line_end": 7,
+       "line_start": 7,
+       "sources": [
+        {
+         "column": "country",
+         "target": "warehouse.dim_customer"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "open_amount",
+       "line_end": 8,
+       "line_start": 8,
+       "sources": [
+        {
+         "column": "invoiced_eur",
+         "target": "warehouse.fact_receivables"
+        },
+        {
+         "column": "paid_eur",
+         "target": "warehouse.fact_receivables"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "overdue_amount",
+       "line_end": 9,
+       "line_start": 9,
+       "sources": [
+        {
+         "column": "due_on",
+         "target": "warehouse.fact_receivables"
+        },
+        {
+         "column": "invoiced_eur",
+         "target": "warehouse.fact_receivables"
+        },
+        {
+         "column": "paid_eur",
+         "target": "warehouse.fact_receivables"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "oldest_due_on",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "due_on",
+         "target": "warehouse.fact_receivables"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 4,
+     "line_start": 4,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 11,
+       "line_start": 11,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "warehouse.fact_receivables",
+       "via": []
+      },
+      {
+       "line_end": 12,
+       "line_start": 12,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_customer",
+       "via": []
+      }
+     ],
+     "target": "marts.open_receivables",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "9baea33db0433469cce87098ddb46c78692bd010bd0ef21497680e0f11bca4b1"
+ },
+ "12_supply_marts.sql": {
+  "analysis": {
+   "columns": [],
+   "excluded_writes": [],
+   "observations": [],
+   "summary": "Purchasing and stock. Nobody has reviewed the lineage of this script yet.",
+   "warnings": [],
+   "writes": [
+    {
+     "columns": [],
+     "line_end": 3,
+     "line_start": 3,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "marts.supplier_performance",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "supplier_name",
+       "line_end": 6,
+       "line_start": 6,
+       "sources": [
+        {
+         "column": "supplier_name",
+         "target": "warehouse.dim_supplier"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "quarter",
+       "line_end": 7,
+       "line_start": 7,
+       "sources": [
+        {
+         "column": "quarter",
+         "target": "warehouse.dim_date"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "purchase_value",
+       "line_end": 8,
+       "line_start": 8,
+       "sources": [
+        {
+         "column": "purchase_value",
+         "target": "warehouse.fact_purchases"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "fill_rate",
+       "line_end": 9,
+       "line_start": 9,
+       "sources": [
+        {
+         "column": "ordered_quantity",
+         "target": "warehouse.fact_purchases"
+        },
+        {
+         "column": "received_quantity",
+         "target": "warehouse.fact_purchases"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "late_lines",
+       "line_end": 10,
+       "line_start": 10,
+       "sources": [
+        {
+         "column": "days_late",
+         "target": "warehouse.fact_purchases"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 4,
+     "line_start": 4,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 11,
+       "line_start": 11,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "warehouse.fact_purchases",
+       "via": []
+      },
+      {
+       "line_end": 12,
+       "line_start": 12,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_supplier",
+       "via": []
+      },
+      {
+       "line_end": 13,
+       "line_start": 13,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_date",
+       "via": []
+      }
+     ],
+     "target": "marts.supplier_performance",
+     "warnings": []
+    },
+    {
+     "columns": [],
+     "line_end": 16,
+     "line_start": 16,
+     "operation": "delete",
+     "reason": "The statement names this write target.",
+     "sources": [],
+     "target": "marts.stock_cover",
+     "warnings": []
+    },
+    {
+     "columns": [
+      {
+       "column": "sku",
+       "line_end": 25,
+       "line_start": 25,
+       "sources": [
+        {
+         "column": "sku",
+         "target": "warehouse.dim_product"
+        }
+       ],
+       "transform": "copy"
+      },
+      {
+       "column": "available_quantity",
+       "line_end": 26,
+       "line_start": 26,
+       "sources": [
+        {
+         "column": "available_quantity",
+         "target": "warehouse.fact_stock"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "stock_value",
+       "line_end": 27,
+       "line_start": 27,
+       "sources": [
+        {
+         "column": "stock_value",
+         "target": "warehouse.fact_stock"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "sold_last_90_days",
+       "line_end": 28,
+       "line_start": 28,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "warehouse.fact_sales"
+        }
+       ],
+       "transform": "expression"
+      },
+      {
+       "column": "days_of_cover",
+       "line_end": 29,
+       "line_start": 29,
+       "sources": [
+        {
+         "column": "quantity",
+         "target": "warehouse.fact_sales"
+        },
+        {
+         "column": "available_quantity",
+         "target": "warehouse.fact_stock"
+        }
+       ],
+       "transform": "expression"
+      }
+     ],
+     "line_end": 23,
+     "line_start": 23,
+     "operation": "insert",
+     "reason": "The statement names this write target.",
+     "sources": [
+      {
+       "line_end": 30,
+       "line_start": 30,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "warehouse.fact_stock",
+       "via": []
+      },
+      {
+       "line_end": 31,
+       "line_start": 31,
+       "reason": "Named in a table position of this statement.",
+       "role": "lookup",
+       "target": "warehouse.dim_product",
+       "via": []
+      },
+      {
+       "line_end": 19,
+       "line_start": 19,
+       "reason": "Named in a table position of this statement.",
+       "role": "business_data",
+       "target": "warehouse.fact_sales",
+       "via": [
+        "sold"
+       ]
+      }
+     ],
+     "target": "marts.stock_cover",
+     "warnings": []
+    }
+   ]
+  },
+  "content_hash": "36100148e8a7d97b9f09593251e8f742e38b8e9384af7eab279e920d992f8e96"
+ }
+}

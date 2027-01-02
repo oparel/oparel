@@ -1,0 +1,58 @@
+[sales_monthly]
+text = "Sales by month, country and channel."
+grain = "One row per month, country and channel."
+role = "fact"
+synonyms = ["monthly revenue"]
+columns.month = "Year and month, 2026-11."
+columns.country = "Country of the customer."
+columns.channel = "web, app or phone."
+columns.orders = "Number of orders."
+columns.quantity = "Pieces sold."
+columns.net_revenue = "Revenue in euro after discounts and without tax."
+columns.gross_margin = "Net revenue minus cost of goods, in euro."
+
+[product_performance]
+text = "Sales, margin and returns of every product by month."
+grain = "One row per month and product."
+role = "fact"
+columns.month = "Year and month, 2026-11."
+columns.sku = "Article number."
+columns.category = "Product group on the upper level."
+columns.quantity = "Pieces sold."
+columns.net_revenue = "Revenue in euro after discounts and without tax."
+columns.gross_margin = "Net revenue minus cost of goods, in euro."
+columns.returned_quantity = "Pieces of these sales that came back later."
+
+[customer_value]
+text = "What each customer has bought since the first order."
+grain = "One row per customer."
+role = "fact"
+synonyms = ["lifetime value", "CLV"]
+columns.customer_no = "Customer number."
+columns.segment = "private, business or public."
+columns.country = "Country of the customer."
+columns.first_order_on = "Day of the first order."
+columns.last_order_on = "Day of the latest order."
+columns.orders = "Number of orders."
+columns.lifetime_revenue = "Net revenue of all orders in euro."
+
+[open_receivables]
+text = "What customers still owe."
+grain = "One row per customer with an open invoice."
+role = "fact"
+columns.customer_no = "Customer number."
+columns.country = "Country of the customer."
+columns.open_amount = "Invoiced but not yet paid, in euro."
+columns.overdue_amount = "Part of it that is past its due date, in euro."
+columns.oldest_due_on = "Due date of the oldest open invoice."
+
+[supplier_performance]
+text = "How much, how completely and how late each supplier delivers."
+state = "draft"
+columns.fill_rate = "Received pieces divided by ordered pieces."
+columns.late_lines = "Order lines that arrived after the promised day."
+
+[stock_cover]
+text = "How many days the stock lasts at the pace of the last 90 days."
+state = "draft"
+columns.days_of_cover = "Available pieces divided by the daily sales of the last 90 days."

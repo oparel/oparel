@@ -19,6 +19,7 @@ from oparel.cli import main
 from oparel.connectors.contracts import CatalogField, CatalogObject, CatalogResult
 from oparel.graph.contracts import GraphDocument
 from oparel.lineage.contracts import LineageDocument, LineageFailure
+from oparel.lineage.manual import add_manual_hop, add_manual_job, create_manual_lineage
 from oparel.lineage.traversal import DEFAULT_LINEAGE_STATES, build_network
 from oparel.runtime import OparelRuntime
 from oparel.sdk import Oparel
@@ -265,6 +266,102 @@ class MeasureTests(ColumnPathFixture):
             {item[0] for item in self._hops("Share")},
             {"DW.raw.Orders.Tax", "Report.model.Sales.Net", "Report.model.Sales.Amount"},
         )
+
+
+METRIC = "DW.mart.Sales.sales.net_sales"
+
+
+class MeasureInAReportTests(ColumnPathFixture):
+    """A person states which report shows a measure that only the semantic layer has."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self._layer(
+            "name: sales\n"
+            "tables:\n"
+            "  - name: sales\n"
+            "    base_table: {database: DW, schema: mart, table: Sales}\n"
+            "    facts:\n"
+            "      - {name: net, expr: Net, data_type: number}\n"
+            "    metrics:\n"
+            "      - {name: net_sales, expr: SUM(net)}\n"
+        )
+
+    def _ends(self, reference: str, direction: str) -> list[str]:
+        trace = self.oparel.lineage.trace(
+            reference, lineages=self.oparel.lineage.list(), graphs=("dw", "bi"),
+            direction=direction,
+        )
+        return [item.reference for item in (trace.origins or trace.impacts)]
+
+    def test_a_measure_feeds_a_column_of_a_report(self) -> None:
+        self.oparel.lineage.connect(METRIC, "Report.model.Sales.Net")
+        origins = ["DW.raw.Orders.Amount", "DW.raw.Orders.Tax"]
+        self.assertEqual(self._ends("Report.model.Sales.Net", "up"), origins)
+        self.assertEqual(self._ends("net_sales", "up"), origins)
+        self.assertIn(
+            (METRIC, "Report.model.Sales.Net", None), self._hops("raw.Orders.Tax", "down"),
+        )
+
+    def test_a_measure_feeds_a_report_that_no_graph_has(self) -> None:
+        with self.assertRaises(LineageFailure) as caught:
+            self.oparel.lineage.connect(METRIC, "Dashboard", allow_unknown=True)
+        self.assertIn("is a measure. Name the column of Dashboard", str(caught.exception))
+        figure = "Dashboard.Net sales"
+        self.oparel.lineage.connect(METRIC, figure, allow_unknown=True)
+        origins = ["DW.raw.Orders.Amount", "DW.raw.Orders.Tax"]
+        self.assertEqual(self._ends(figure, "up"), origins)
+        self.assertEqual(self._ends("net_sales", "up"), origins)
+        self.assertEqual(self._ends("net_sales", "down"), [figure])
+        again = self.oparel.lineage.connect(METRIC, figure)
+        self.assertEqual(again.edits[0].action, "unchanged")
+        undone = self.oparel.lineage.disconnect(METRIC, figure)
+        self.assertEqual(undone.edits[0].action, "disconnected")
+        self.assertEqual(self.oparel.lineage.edits(), ())
+
+    def test_a_connection_saved_as_an_unknown_name_finds_the_measure(self) -> None:
+        # Up to 0.1.0, `--allow-unknown` stored the measure as a name from outside. Every later
+        # trace then found two nodes of this name and failed.
+        runtime = OparelRuntime(self.root / ".oparel")
+        document, job = add_manual_job(
+            create_manual_lineage("manual"), kind="script", name="by hand",
+            qualified_name="by hand", language="by hand", source_reference="oparel:manual",
+            description="Connections that a person stated.",
+        )
+        document, _ = add_manual_hop(
+            document, job_reference=job.id, source=METRIC, target="Dashboard",
+            operation="insert", role="business_data", evidence_reference="oparel:manual",
+            reason="Shown there.",
+        )
+        runtime.lineage_store().save(document)
+        origins = ["DW.raw.Orders.Amount", "DW.raw.Orders.Tax"]
+        self.assertEqual(self._ends("net_sales", "up"), origins)
+        self.assertEqual(self._ends("Dashboard", "up"), origins)
+
+    def test_the_browser_draws_the_report_behind_the_table_of_the_measure(self) -> None:
+        self.oparel.lineage.connect(METRIC, "Dashboard.Net sales", allow_unknown=True)
+        backend = OparelUIBackend(
+            UIConfig(graph="dw", lineages=self.oparel.lineage.list()),
+            runtime=OparelRuntime(self.root / ".oparel"),
+        )
+        flows = backend.read("/api/lineage/flows")
+        labels = {node["id"]: node["reference"] for node in flows["nodes"]}
+        self.assertIn(
+            ("DW.mart.Sales", "Dashboard"),
+            {(labels[edge["source"]], labels[edge["target"]]) for edge in flows["edges"]},
+        )
+        self.assertNotIn(METRIC, labels.values())
+
+    def test_the_formula_of_a_measure_is_changed_in_its_model(self) -> None:
+        with self.assertRaises(LineageFailure) as caught:
+            self.oparel.lineage.disconnect("DW.mart.Sales.Net", METRIC)
+        self.assertIn("semantic model", str(caught.exception))
+        edit = self.oparel.lineage.connect("DW.mart.Sales.Net", METRIC)
+        self.assertEqual(edit.edits[0].action, "unchanged")
+
+    def test_a_measure_is_no_column_of_the_same_name(self) -> None:
+        edit = self.oparel.lineage.connect("mart.Sales", "Report.model.Sales", same_columns=True)
+        self.assertEqual(set(edit.edits[0].columns), {"Net", "Amount"})
 
 
 class StatementTests(ColumnPathFixture):

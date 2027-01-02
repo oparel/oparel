@@ -28,6 +28,7 @@ from tests.test_ui_lineage_flows import (
 
 SOURCE = "Shop.main.Source"
 TARGET = "Shop.main.Target"
+SHORT = "shop.Source"
 ALL_STATES = frozenset({"draft", "review_required", "validated"})
 
 
@@ -303,3 +304,42 @@ class EntryPointTests(_SavedState):
         )
 
         self.assertNotIn("graph:shop:source", {item.id for item in result.focus.members})
+
+
+class NamesWithoutMainTests(TestCase):
+    """SQLite and DuckDB scripts write ``shop.Source`` for ``shop.main.Source``."""
+
+    def test_a_trace_and_the_browser_find_the_table(self) -> None:
+        documents = (
+            _document("etl", _definition("a"), units=(_unit("u", "a", "shop.target", SHORT),)),
+        )
+        trace = trace_upstream(documents, (_graph(),), "shop.Target")
+        self.assertEqual([origin.reference for origin in trace.origins], [SOURCE])
+        self.assertFalse([item for item in trace.warnings if "matched" in item])
+
+        model = LineageFlowModel(documents, _objects())
+        self.assertEqual(
+            {(model.nodes[edge.source]["reference"], model.nodes[edge.target]["reference"])
+             for edge in model.edges.values()},
+            {(SOURCE, TARGET)},
+        )
+
+    def test_a_table_that_really_has_the_name_keeps_it(self) -> None:
+        documents = (
+            _document("etl", _definition("a"), units=(_unit("u", "a", TARGET, SHORT),)),
+        )
+        # A server database with a schema called "shop".
+        other = GraphDocument(
+            name="erp", connector="fixture", source_type="sql", catalog="ERP", dialect="tsql",
+            nodes=(GraphNode("table", "table", "shop.Source", {}),), edges=(),
+        )
+        trace = trace_upstream(documents, (_graph(), other), TARGET)
+        self.assertEqual([origin.reference for origin in trace.origins], ["ERP.shop.Source"])
+
+    def test_the_graphs_are_found_without_naming_them(self) -> None:
+        with TemporaryDirectory() as temporary:
+            oparel = Oparel(Path(temporary) / ".oparel")
+            oparel.runtime.graph_store().save(_graph())
+            oparel.runtime.lineage_store().save(
+                _document("etl", _definition("a"), units=(_unit("u", "a", "shop.Target", SHORT),)))
+            self.assertEqual(oparel.lineage.resolve_sources().graph_names, ("shop",))

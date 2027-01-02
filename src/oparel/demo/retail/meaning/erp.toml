@@ -1,0 +1,87 @@
+[ART_GRP]
+text = "Article groups of the ERP."
+grain = "One row per article group."
+role = "reference"
+columns.GRP_CD = "Code of the article group."
+columns.GRP_TXT = "Name of the article group."
+
+[ART_MST]
+text = "Article master: everything that is bought, stored and sold."
+grain = "One row per article."
+role = "reference"
+synonyms = ["article", "product", "material"]
+columns.ART_NO = "Article number, identical to the SKU in the shop."
+columns.GRP_CD = "Article group."
+columns.ART_TXT = "Short text on purchase orders."
+columns.STD_PRC = "Standard cost per piece in euro, set once a year."
+columns.BAS_UOM = "Base unit of measure. PC means piece."
+columns.DEL_FLG = "1 if the article is marked for deletion."
+
+[LIF_MST]
+text = "Supplier master. LIF stands for Lieferant, the German word for supplier."
+grain = "One row per supplier."
+role = "reference"
+synonyms = ["supplier", "vendor"]
+columns.LIF_NO = "Supplier number."
+columns.NAM_1 = "Company name."
+columns.LND_CD = "Country of the supplier."
+columns.PAY_TRM = "Days until an invoice of this supplier is due."
+
+[LAG_MST]
+text = "Sites that hold stock. LAG stands for Lager, warehouse."
+grain = "One row per site."
+role = "reference"
+synonyms = ["warehouse", "site", "depot"]
+columns.LAG_CD = "Site code."
+columns.LAG_TXT = "Name of the site."
+columns.LND_CD = "Country of the site."
+
+[BST_HDR]
+text = "Purchase orders sent to suppliers. BST stands for Bestellung."
+grain = "One row per purchase order."
+role = "transaction"
+synonyms = ["purchase order"]
+columns.BST_NO = "Purchase order number."
+columns.LIF_NO = "Supplier that received the order."
+columns.BST_DT = "Day the order was sent."
+columns.STS = "F for released, X for cancelled."
+
+[BST_POS]
+text = "Lines of a purchase order."
+grain = "One row per article in a purchase order."
+role = "transaction"
+columns.BST_NO = "Purchase order the line belongs to."
+columns.POS_NR = "Line number within the order."
+columns.ART_NO = "Article that was ordered."
+columns.MNG = "Ordered pieces. MNG stands for Menge, quantity."
+columns.NET_PRC = "Agreed price per piece in euro, without tax."
+columns.LFD_DT = "Delivery day the supplier promised."
+
+[WE_BUC]
+text = "Goods received for a purchase order line. WE stands for Wareneingang."
+grain = "One row per delivery."
+role = "transaction"
+synonyms = ["goods receipt", "delivery"]
+columns.WE_NO = "Receipt number."
+columns.BST_NO = "Purchase order that was delivered."
+columns.POS_NR = "Line of that order."
+columns.LAG_CD = "Site that took the goods in."
+columns.BUC_DT = "Day of the booking."
+columns.MNG = "Pieces that arrived."
+
+[LAG_BST]
+text = "Stock at the end of a month."
+grain = "One row per article, site and month end."
+role = "snapshot"
+synonyms = ["inventory", "stock"]
+columns.ART_NO = "Article."
+columns.LAG_CD = "Site."
+columns.STD_DT = "Day of the count."
+columns.BST_MNG = "Pieces on the shelf."
+columns.RES_MNG = "Pieces already promised to an order."
+
+[LAG_BEW]
+text = "Single movements into and out of stock."
+state = "draft"
+columns.BEW_DT = "Day of the movement."
+columns.MNG = "Pieces moved."

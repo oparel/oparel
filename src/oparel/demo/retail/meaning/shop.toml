@@ -1,0 +1,96 @@
+[countries]
+text = "Countries the shop delivers to, with their currency and tax rate."
+grain = "One row per country."
+role = "reference"
+columns.country_code = "Two-letter country code."
+columns.name = "Country name in English."
+columns.currency_code = "Currency in which customers of this country pay."
+columns.vat_rate = "Standard tax rate as a fraction, 0.20 for 20 percent."
+
+[customers]
+text = "Everyone who has an account in the shop."
+grain = "One row per account."
+role = "reference"
+synonyms = ["buyer", "client"]
+columns.customer_id = "Internal number of the account."
+columns.customer_no = "Customer number on invoices. Finance uses the same number."
+columns.segment = "Kind of customer: private, business or public."
+columns.country_code = "Country of the billing address."
+columns.registered_on = "Day the account was created."
+columns.newsletter = "1 if the customer receives the newsletter."
+
+[addresses]
+text = "Billing and delivery addresses of a customer."
+grain = "One row per address."
+role = "reference"
+columns.address_id = "Internal number of the address."
+columns.customer_id = "Account the address belongs to."
+columns.kind = "invoice or delivery."
+columns.postal_code = "Postal code without the country prefix."
+columns.country_code = "Country of the address."
+
+[categories]
+text = "Two-level tree of product groups."
+grain = "One row per group."
+role = "reference"
+columns.category_id = "Internal number of the group."
+columns.parent_id = "Group above this one. Empty at the top."
+columns.name = "Name shown in the shop."
+
+[products]
+text = "Products on sale, including those taken off the shelf."
+grain = "One row per product."
+role = "reference"
+synonyms = ["article", "item"]
+columns.product_id = "Internal number of the product."
+columns.sku = "Article number. The ERP knows the product under the same number."
+columns.category_id = "Product group, always on the lower level."
+columns.name = "Name shown in the shop."
+columns.list_price = "Price without tax before any discount, in the currency of the order."
+columns.active = "1 while the product can be ordered."
+
+[promotions]
+text = "Discount campaigns with their start and end."
+state = "draft"
+columns.code = "Code a customer enters at checkout."
+columns.discount_rate = "Discount as a fraction of the order value."
+
+[orders]
+text = "Orders placed on the web, in the app or by phone."
+grain = "One row per order."
+role = "transaction"
+synonyms = ["purchase", "sale"]
+columns.order_id = "Order number shown to the customer."
+columns.customer_id = "Account that placed the order."
+columns.promotion_id = "Campaign that gave a discount, if any."
+columns.ordered_on = "Day the order was placed, local time."
+columns.channel = "web, app or phone."
+columns.status = "completed or cancelled. Cancelled orders never count as revenue."
+columns.currency_code = "Currency of all prices in this order."
+
+[order_items]
+text = "Products of an order with the price at that moment."
+grain = "One row per product in an order."
+role = "transaction"
+synonyms = ["order line", "basket"]
+columns.order_item_id = "Internal number of the order line."
+columns.order_id = "Order the line belongs to."
+columns.product_id = "Product that was ordered."
+columns.quantity = "Pieces ordered."
+columns.unit_price = "Price per piece without tax, in the currency of the order."
+columns.discount_amount = "Discount on the whole line, in the currency of the order."
+
+[returns]
+text = "Products a customer sent back."
+grain = "One row per returned order line."
+role = "transaction"
+columns.return_id = "Internal number of the return."
+columns.order_item_id = "Order line that came back."
+columns.returned_on = "Day the parcel arrived at the warehouse."
+columns.quantity = "Pieces sent back, never more than were ordered."
+columns.reason_code = "Reason the customer chose in the form."
+
+[shipments]
+text = "Parcels handed to a carrier."
+state = "draft"
+columns.delivered_on = "Day of delivery. Empty while the parcel is on its way."

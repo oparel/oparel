@@ -10,6 +10,7 @@ import re
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 from difflib import get_close_matches
+from typing import TYPE_CHECKING
 
 from oparel.graph.contracts import GraphDocument
 from oparel.lineage.column_network import NO_CODE, UNEXPLAINED
@@ -34,6 +35,9 @@ from oparel.lineage.traversal import (
     resolve_start,
     trace_upstream_on,
 )
+
+if TYPE_CHECKING:
+    from oparel.semantics.contracts import SemanticImportDocument
 
 DEFAULT_OVERLAY = "manual"
 _JOB = "by hand"
@@ -142,8 +146,9 @@ class LineageEditor:
 
     def __init__(
         self, documents: tuple[LineageDocument, ...], graphs: tuple[GraphDocument, ...],
-        *, overlay: str = DEFAULT_OVERLAY,
+        *, overlay: str = DEFAULT_OVERLAY, imports: tuple[SemanticImportDocument, ...] = (),
     ) -> None:
+        """``imports`` make the measures of semantic layers known by name."""
         by_name = {item.name: item for item in documents}
         if overlay in by_name and by_name[overlay].source_kind != "manual":
             raise LineageFailure(
@@ -159,14 +164,16 @@ class LineageEditor:
         # Without the removals: an edit must see what it could take out or bring back.
         self._network = build_network(
             tuple(replace(item, removals=()) for item in documents), graphs,
-            DEFAULT_LINEAGE_STATES,
+            DEFAULT_LINEAGE_STATES, imports,
         )
         self._aliases = self._network.aliases()
         self._parents = self._network.columns.parents
         self._columns: dict[str, dict[str, str]] = {}
         self._column_ids: dict[tuple[str, str], str] = {}
         for node_id, parent in self._parents.items():
-            name = self._network.nodes[node_id].value.name
+            if node_id in self._network.columns.computed:
+                continue  # a measure is no column that another table could have as well
+            name = self._column_name(node_id, parent)
             self._columns.setdefault(parent, {}).setdefault(name.casefold(), name)
             self._column_ids.setdefault((parent, name.casefold()), node_id)
         self._analyzed = self._analyzed_pairs()
@@ -196,11 +203,14 @@ class LineageEditor:
             raise _failure(
                 f"{target.label} is code. Connect the table it fills, and name the code with via."
             )
+        if source.column is not None and target.node_id is None and target.column is None:
+            target = self._column_outside(target)
         if source.covers(target) or target.covers(source):
             raise _failure(f"{source.label} cannot feed itself.")
         if source.column is not None and target.column is None:
+            what = "measure" if source.kind == "measure" else "column"
             raise _failure(
-                f"{source.label} is a column. Name the column of {target.label} it feeds."
+                f"{source.label} is a {what}. Name the column of {target.label} it feeds."
             )
         if item.transform is not None and item.transform not in TRANSFORMS:
             raise _failure(f"transform is one of {', '.join(TRANSFORMS)}, not {item.transform}.")
@@ -249,6 +259,11 @@ class LineageEditor:
                 action = "disconnected" if taken else "unchanged"
                 return LineageEdit(action, source.label, target.label)
             self._remove(source, target, item.note)
+        elif not taken and self._is_formula(source, target):
+            raise _failure(
+                f"{source.label} is part of the formula of {target.label}. "
+                "Change it in the semantic model and refresh the import."
+            )
         elif not taken:
             raise self._not_connected(source, target)
         return LineageEdit("disconnected", source.label, target.label)
@@ -359,9 +374,24 @@ class LineageEditor:
     def _of_node(self, node_id: str) -> _End:
         value = self._network.nodes[node_id].value
         parent = self._parents.get(node_id)
-        if parent is None:
+        if parent is None or parent == node_id:  # a measure of no table stands for itself
             return _End(value.reference, None, node_id, value.kind)
-        return _End(self._network.nodes[parent].value.reference, value.name, node_id, "field")
+        return _End(
+            self._network.nodes[parent].value.reference, self._column_name(node_id, parent),
+            node_id, "measure" if value.kind == "measure" else "field",
+        )
+
+    def _column_name(self, node_id: str, parent: str) -> str:
+        """As references spell it. The name of a measure leaves out how its graph marks it."""
+        nodes = self._network.nodes
+        return nodes[node_id].value.reference.removeprefix(f"{nodes[parent].value.reference}.")
+
+    def _column_outside(self, end: _End) -> _End:
+        """``Executive dashboard.Revenue`` names a column when a column feeds it."""
+        owner, _, column = end.reference.rpartition(".")
+        if not owner.strip() or not column.strip():
+            return end
+        return _End(self._end_of(owner.strip()).reference, column.strip())
 
     def _names(self, end: _End) -> dict[str, str]:
         return self._columns.get(end.node_id or "", {})
@@ -400,6 +430,13 @@ class LineageEditor:
         return source.column is None and target.column is not None and (
             source.node_id, self._parents.get(target.node_id or ""),
         ) in self._analyzed
+
+    def _is_formula(self, source: _End, target: _End) -> bool:
+        """Whether the semantic model itself makes the target of the source."""
+        return any(
+            edge.source_id == source.node_id and edge.lineage is None
+            for edge in self._network.columns.settled.get(target.node_id or "", ())
+        )
 
     def _is_removed(self, source: _End, target: _End) -> bool:
         """Also when the two objects were taken out and this is one of their columns."""
@@ -449,8 +486,9 @@ class LineageEditor:
         self, source: _End, target: _End, item: LineageConnection, *, draft: bool,
     ) -> str:
         nothing_new = "restored" if self._restore(source, target) else "unchanged"
-        if (source.node_id, target.node_id) in self._analyzed and (
-            not self._is_removed(source, target)
+        if self._is_formula(source, target) or (
+            (source.node_id, target.node_id) in self._analyzed
+            and not self._is_removed(source, target)
         ):
             return nothing_new
         pair = _pair(source, target)

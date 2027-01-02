@@ -1,0 +1,65 @@
+[stg_countries]
+text = "Countries as delivered by the shop."
+role = "staging"
+
+[stg_customers]
+text = "Customers as delivered by the shop, without contact details."
+role = "staging"
+
+[stg_categories]
+text = "Product groups as delivered by the shop."
+role = "staging"
+
+[stg_products]
+text = "Products as delivered by the shop."
+role = "staging"
+
+[stg_orders]
+text = "Orders as delivered by the shop, including cancelled ones."
+role = "staging"
+columns.order_date = "Day the order was placed."
+columns.status = "completed or cancelled. The fact table leaves cancelled orders out."
+
+[stg_order_items]
+text = "Order lines as delivered by the shop."
+role = "staging"
+
+[stg_returns]
+text = "Returns as delivered by the shop."
+role = "staging"
+
+[stg_articles]
+text = "Articles of the ERP with their standard cost."
+role = "staging"
+columns.standard_cost = "Standard cost per piece in euro."
+
+[stg_suppliers]
+text = "Suppliers of the ERP under readable column names."
+role = "staging"
+
+[stg_purchase_lines]
+text = "Purchase orders and their lines in one table."
+role = "staging"
+
+[stg_receipts]
+text = "Goods received, as booked in the ERP."
+role = "staging"
+
+[stg_stock]
+text = "Stock at month end, as counted in the ERP."
+role = "staging"
+
+[stg_invoices]
+text = "Invoices with their value including tax."
+role = "staging"
+
+[stg_payments]
+text = "Payments as delivered by finance."
+role = "staging"
+
+[stg_exchange_rates]
+text = "Daily rates as delivered by finance. A missing day removes its orders from the sales table."
+role = "staging"
+columns.currency_code = "Currency that is converted."
+columns.rate_date = "Day the rate is valid for."
+columns.rate_to_eur = "Euro for one unit of the currency."

@@ -1,0 +1,107 @@
+[dim_date]
+text = "Calendar with one row for every day."
+grain = "One row per day."
+role = "dimension"
+columns.date_key = "The day as a number, 20261130."
+columns.calendar_date = "The day as a date."
+columns.month = "Year and month, 2026-11."
+columns.quarter = "Year and quarter, 2026-Q4."
+columns.year = "Calendar year."
+
+[dim_customer]
+text = "Customers with their segment and country."
+grain = "One row per customer."
+role = "dimension"
+synonyms = ["buyer", "client"]
+columns.customer_key = "Key of the customer in all fact tables."
+columns.customer_no = "Customer number on invoices."
+columns.segment = "private, business or public."
+columns.country = "Country of the billing address."
+columns.customer_since = "Day the account was created."
+
+[dim_product]
+text = "Products with their group and standard cost."
+grain = "One row per product."
+role = "dimension"
+synonyms = ["article", "item"]
+columns.product_key = "Key of the product in all fact tables."
+columns.sku = "Article number, the same in shop and ERP."
+columns.product_name = "Name shown in the shop."
+columns.category = "Product group on the upper level."
+columns.list_price = "Price without tax before any discount."
+columns.standard_cost = "Standard cost per piece in euro, from the ERP."
+
+[dim_supplier]
+text = "Suppliers with their country and payment terms."
+grain = "One row per supplier."
+role = "dimension"
+columns.supplier_key = "Supplier number of the ERP."
+columns.supplier_name = "Company name."
+columns.country = "Country name, or the code if the shop does not deliver there."
+columns.payment_days = "Days until an invoice of this supplier is due."
+
+[fact_sales]
+text = "Sales in euro, one row for each order line. Cancelled orders are left out."
+grain = "One row per order line."
+role = "fact"
+synonyms = ["sales", "revenue", "turnover"]
+draft = ["cost_of_goods"]
+columns.sales_key = "Number of the order line in the shop."
+columns.order_id = "Order number shown to the customer."
+columns.date_key = "Day the order was placed."
+columns.customer_key = "Customer who placed the order."
+columns.product_key = "Product that was sold."
+columns.channel = "web, app or phone."
+columns.sold_on = "Day of the order as a date."
+columns.quantity = "Pieces sold."
+columns.net_revenue = "Revenue in euro after discounts and without tax."
+columns.cost_of_goods = "Pieces sold at standard cost, in euro."
+
+[fact_returns]
+text = "Returned order lines with the revenue they give back."
+grain = "One row per return."
+role = "fact"
+columns.return_key = "Number of the return in the shop."
+columns.sales_key = "Sale that came back."
+columns.date_key = "Day the parcel arrived."
+columns.product_key = "Product that came back."
+columns.reason_code = "Reason the customer chose."
+columns.returned_quantity = "Pieces sent back."
+columns.returned_revenue = "Part of the net revenue that the return takes back, in euro."
+
+[fact_receivables]
+text = "Invoices in euro with everything paid so far."
+grain = "One row per invoice."
+role = "fact"
+synonyms = ["open items", "debtors"]
+columns.invoice_key = "Invoice number."
+columns.customer_no = "Customer number."
+columns.issued_date_key = "Invoice date."
+columns.due_on = "Last day to pay without a reminder."
+columns.invoiced_eur = "Invoice value in euro, tax included."
+columns.paid_eur = "Paid so far in euro, at the rate of the invoice date."
+
+[fact_purchases]
+text = "Purchase order lines with the goods received for them."
+grain = "One row per purchase order line."
+role = "fact"
+columns.purchase_no = "Purchase order number of the ERP."
+columns.line_no = "Line within the order."
+columns.supplier_key = "Supplier of the order."
+columns.product_key = "Product that was ordered."
+columns.ordered_date_key = "Day the order was sent."
+columns.ordered_quantity = "Pieces ordered."
+columns.received_quantity = "Pieces received so far."
+columns.purchase_value = "Ordered pieces at the agreed price, in euro."
+columns.days_late = "Days between promise and last delivery. Negative when early, empty when open."
+
+[fact_stock]
+text = "Stock at the end of a month."
+grain = "One row per product, site and month end."
+role = "fact"
+synonyms = ["inventory"]
+columns.product_key = "Product on the shelf."
+columns.site_code = "Site that holds it."
+columns.date_key = "Last day of the month."
+columns.available_quantity = "Pieces that are not reserved for an order."
+columns.stock_value = "All pieces on the shelf at standard cost, in euro."

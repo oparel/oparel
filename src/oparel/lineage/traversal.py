@@ -36,6 +36,7 @@ from oparel.lineage.resolution import (
     ReferenceTarget,
     declared_catalogs,
     local_scope,
+    names_without_main,
     normalize_reference,
     resolve_reference,
     scoped_label,
@@ -611,6 +612,7 @@ def build_network(
 
     for graph in sorted(graphs, key=lambda item: item.name):
         _add_graph_nodes(graph, nodes, edges)
+    _add_names_without_main(nodes)
 
     index = _reference_index(nodes)
     graph_catalogs = frozenset(graph.catalog.casefold() for graph in graphs)
@@ -656,7 +658,7 @@ def build_network(
         for node_id in writers:
             hidden.setdefault(node_id, []).append(ambiguity)
 
-    for document in sorted(documents, key=lambda item: item.name):
+    def add_document(document: LineageDocument) -> None:
         steps = _steps_by_definition(document)
         definitions_by_id = document.definition_by_id()
         reads: dict[str, dict[str, NetworkEdge]] = {}
@@ -800,7 +802,17 @@ def build_network(
                 defer=defer,
                 states=states,
             )
-    _add_measures(imports, nodes, columns)
+
+    ordered = sorted(documents, key=lambda item: item.name)
+    for document in ordered:
+        if document.source_kind != "manual":
+            add_document(document)
+    # After the code, which may name columns that a measure must not take the name of, and before
+    # what people state, because they also name measures.
+    _add_measures(imports, nodes, columns, index)
+    for document in ordered:
+        if document.source_kind == "manual":
+            add_document(document)
     network = Network(
         nodes,
         tuple(sorted(edges, key=_edge_key)),
@@ -818,6 +830,7 @@ def _add_measures(
     imports: tuple[SemanticImportDocument, ...],
     nodes: dict[str, _Node],
     columns: ColumnNetworkBuilder,
+    index: ReferenceIndex,
 ) -> None:
     def add_node(
         node_id: str, parent: str | None, name: str | None, origin: str | None,
@@ -843,6 +856,12 @@ def _add_measures(
             ),
             (reference,), short_names,
         )
+        if kind == "unresolved":
+            return
+        # Only its full name: the short one of a formula says too little in a connection by hand.
+        index.add(node_id, ReferenceTarget(nodes[node_id].value.source, reference), (reference,))
+        if parent is not None:
+            columns.name_computed(node_id, parent, name)
 
     def edge(
         origin: str, source: str, target: str, evidence: LineageEvidence, rule: str | None,
@@ -1014,6 +1033,16 @@ def _add_graph_nodes(
                 granularity_change="field_to_object",
             )
         )
+
+
+def _add_names_without_main(nodes: dict[str, _Node]) -> None:
+    taken = {_normalize(alias) for node in nodes.values() for alias in node.aliases}
+    objects = {
+        node_id: (node.catalog, node.value.reference)
+        for node_id, node in nodes.items() if node.catalog is not None
+    }
+    for node_id, name in names_without_main(objects, taken).items():
+        nodes[node_id] = replace(nodes[node_id], aliases=(*nodes[node_id].aliases, name))
 
 
 def _graph_reference(

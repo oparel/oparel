@@ -75,7 +75,13 @@ from oparel.reference_mapping.contracts import (
 from oparel.retrieval.settings import ModelChoice, RetrievalSettings
 from oparel.runtime import OparelRuntime
 from oparel.sdk.client import Oparel
-from oparel.sdk.setup import create_demo, install_agent_skill, scaffold_connector, scaffold_provider
+from oparel.sdk.setup import (
+    create_demo,
+    install_agent_skill,
+    open_demo,
+    scaffold_connector,
+    scaffold_provider,
+)
 from oparel.search import SearchFilters
 from oparel.semantic_concepts.contracts import (
     ConceptBinding,
@@ -194,6 +200,7 @@ __all__ = [
     "WorkspaceScope",
     "create_demo",
     "install_agent_skill",
+    "open_demo",
     "physical_graph_revision",
     "scaffold_connector",
     "scaffold_provider",

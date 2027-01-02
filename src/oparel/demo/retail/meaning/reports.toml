@@ -1,0 +1,47 @@
+[sales_overview]
+text = "Monthly revenue for management."
+grain = "One row per month and country."
+role = "view"
+columns.month = "Year and month."
+columns.country = "Country of the customer."
+columns.net_revenue = "Net revenue in euro."
+columns.orders = "Number of orders."
+columns.average_order_value = "Net revenue per order in euro."
+
+[margin_by_product]
+text = "Margin of each product, for purchasing and category managers."
+grain = "One row per month and product."
+role = "view"
+columns.month = "Year and month."
+columns.category = "Product group."
+columns.sku = "Article number."
+columns.net_revenue = "Net revenue in euro."
+columns.gross_margin_pct = "Gross margin as a share of net revenue."
+
+[returns_watch]
+text = "How much revenue comes back, and why."
+role = "view"
+columns.reason = "Reason the customer chose."
+columns.return_rate = "Returned revenue divided by net revenue."
+
+[customer_segments]
+text = "Number and value of customers by segment."
+role = "view"
+columns.segment = "private, business or public."
+columns.customers = "Number of customers."
+columns.lifetime_revenue = "Net revenue of all their orders in euro."
+
+[receivables]
+text = "Open and overdue invoices for the finance team."
+role = "view"
+columns.country = "Country of the customer."
+columns.open_amount = "Invoiced but not yet paid, in euro."
+columns.overdue_amount = "Past the due date, in euro."
+
+[purchasing]
+text = "Supplier scorecard of the purchasing team."
+state = "draft"
+
+[stock_alerts]
+text = "Products that will run out first."
+state = "draft"

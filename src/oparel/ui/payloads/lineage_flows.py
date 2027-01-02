@@ -30,6 +30,7 @@ from oparel.lineage.resolution import (
     declared_catalogs,
     display_reference,
     local_scope,
+    names_without_main,
     normalize_reference,
     resolve_reference,
     scoped_label,
@@ -167,6 +168,7 @@ class LineageFlowModel:
         self._index = ReferenceIndex()
         self._add_objects(tuple(objects))
         self._add_processes()
+        self._add_names_without_main()
         self._declared = self._declared_by_document()
         self._sessions = {
             item.name: session_roots(
@@ -320,6 +322,14 @@ class LineageFlowModel:
                         definition.name, definition.qualified_name,
                     ),
                 )
+
+    def _add_names_without_main(self) -> None:
+        objects = {
+            identifier: (target.catalog, target.reference)
+            for identifier, target in self._index.targets.items() if target.catalog is not None
+        }
+        for identifier, name in names_without_main(objects, self._index.aliases.keys()).items():
+            self._index.add(identifier, self._index.targets[identifier], (name,))
 
     def _declared_by_document(self) -> dict[str, frozenset[str]]:
         catalogs = frozenset(

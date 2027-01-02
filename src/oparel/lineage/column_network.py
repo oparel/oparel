@@ -56,6 +56,8 @@ class ColumnNetwork:
     # Column -> what fills it without reading any column (``GETDATE()``). These lead nowhere, so
     # no trace follows them: each starts and ends at the column.
     sourceless: Mapping[str, tuple[NetworkEdge, ...]] = field(default_factory=dict)
+    # Measures and computed fields that only a semantic layer has: no columns of their table.
+    computed: frozenset[str] = frozenset()
 
     def whole_into(self, node_id: str) -> tuple[NetworkEdge, ...]:
         """The writes into the object of a column that may fill the column too."""
@@ -171,6 +173,12 @@ class ColumnNetworkBuilder:
         self._settled: dict[str, list[NetworkEdge]] = {}
         self._named: dict[str, set[str]] = {}
         self._sourceless: dict[str, list[NetworkEdge]] = {}
+        # Apart from the columns: a column of the same name keeps the name.
+        self._computed: dict[tuple[str, str], str] = {}
+
+    def name_computed(self, node_id: str, parent: str, name: str) -> None:
+        """Lets a connection by hand name a value that only the semantic layer has."""
+        self._computed.setdefault((parent, name.casefold()), node_id)
 
     def add_coarse(self, target: str, edges: Iterable[NetworkEdge]) -> None:
         """A write of which only the objects are known."""
@@ -278,10 +286,12 @@ class ColumnNetworkBuilder:
                 if node not in explained and node not in self._settled
             ),
             sourceless=ordered(self._sourceless),
+            computed=frozenset(self._computed.values()),
         )
 
     def _node(self, parent: str, name: str) -> str:
-        found = self._nodes.get((parent, name.casefold()))
+        key = (parent, name.casefold())
+        found = self._nodes.get(key) or self._computed.get(key)
         if found is not None:
             return found
         node_id = f"{parent}#column:{name.casefold()}"
