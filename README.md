@@ -20,7 +20,7 @@ relationships and lineage. It opens in your browser. No account, no configuratio
 
 [Website](https://oparel.dev) ·
 [Guide](docs/guide.md) ·
-[For AI agents](docs/agents.md) ·
+[For AI agents](docs/ai-agents.md) ·
 [Your own database](#your-own-database)
 
 ## One minute in the demo
@@ -284,7 +284,7 @@ and can be adopted independently where supported.
 ## Documentation
 
 - [User guide](docs/guide.md) — demo walkthrough, connecting your own databases, everyday CLI commands, browser UI, lineage, observations, Hub extensions, and Python SDK
-- [AI agents & MCP](docs/agents.md) — `oparel mcp serve`, the 13 MCP tools, token budgets, client configs, and built-in discovery skill
+- [AI agents & MCP](docs/ai-agents.md) — `oparel mcp serve`, the 13 MCP tools, token budgets, client configs, and built-in discovery skill
 - Run `oparel --help-all` or `oparel <command> --help` for the full command reference.
 
 ## License

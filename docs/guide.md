@@ -236,4 +236,4 @@ Existing SQL views, stored procedures, transformations, and semantic models rema
 truth. Oparel describes them, connects their evidence and lineage, and stays dependency-light, local-first,
 and read-only by default.
 
-Next: [AI Agents & MCP Server](agents.md) · [Project README](../README.md)
+Next: [AI Agents & MCP Server](ai-agents.md) · [Project README](../README.md)
