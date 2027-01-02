@@ -308,6 +308,8 @@ class BudgetScriptTests(TestCase):
     def test_a_failed_slice_never_passes_the_share_check(self) -> None:
         root = Path(__file__).resolve().parents[1]
         path = root / "tools" / "evals" / "check_agent_output_budgets.py"
+        if not path.is_file():
+            self.skipTest("Internal eval harness script not included in public snapshot.")
         spec = importlib.util.spec_from_file_location("check_agent_output_budgets", path)
         assert spec is not None and spec.loader is not None
         module = importlib.util.module_from_spec(spec)
